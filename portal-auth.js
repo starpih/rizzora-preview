@@ -80,7 +80,7 @@ window.createRizzoraPortalAuth = ({ content, show, onAuthenticated, service = wi
   }
   function render(focus = true) {
     clearTimer();
-    const heading = step === "methods" ? (characterName ? `Say hello to ${escape(characterName)}.` : "Welcome to Rizzora.")
+    const heading = step === "methods" ? (characterName ? `Say hello to ${escape(characterName)}.` : "Welcome to awww.")
       : step === "email" ? "What's your email?" : "Check your inbox.";
     const back = step !== "methods" ? `<button class="auth-back" type="button" data-auth-back aria-label="Back">${icon("arrow")}</button>` : "";
     let body = "";
@@ -98,7 +98,7 @@ window.createRizzoraPortalAuth = ({ content, show, onAuthenticated, service = wi
         <div class="auth-code-actions"><button type="button" data-auth-resend>Resend code</button><button type="button" data-auth-change>Change email</button></div>
         ${isDemo ? '<p class="auth-demo-code" id="auth-demo-code">Access code: <strong>123456</strong> · No email is sent.</p>' : ""}`;
     }
-    show(`<div class="auth-content">${back}<img class="auth-brand" src="assets/logo.svg" alt="" width="32" height="32"><h2 id="dialog-title">${heading}</h2>${body}<p class="auth-error" id="auth-error" role="alert" ${error ? "" : "hidden"}>${escape(error)}</p>${demoNotice()}<div class="auth-legal"><button type="button" data-legal="terms">Terms of use</button><span>·</span><button type="button" data-legal="privacy">Privacy policy</button></div></div>`, { auth: true, focusSelector: focus ? (step === "email" ? "#auth-email" : step === "code" ? "#auth-code" : '[data-auth="google"]') : ".dialog-close" });
+    show(`<div class="auth-content">${back}<img class="auth-brand" src="assets/awww-wordmark.svg" alt="" width="90" height="44"><h2 id="dialog-title">${heading}</h2>${body}<p class="auth-error" id="auth-error" role="alert" ${error ? "" : "hidden"}>${escape(error)}</p>${demoNotice()}<div class="auth-legal"><button type="button" data-legal="terms">Terms of use</button><span>·</span><button type="button" data-legal="privacy">Privacy policy</button></div></div>`, { auth: true, focusSelector: focus ? (step === "email" ? "#auth-email" : step === "code" ? "#auth-code" : '[data-auth="google"]') : ".dialog-close" });
     if (step === "email") content.querySelector("#auth-email").value = email;
     setBusy(busy);
     if (step === "code") timer = window.setInterval(updateCountdown, 1000);

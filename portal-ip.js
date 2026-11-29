@@ -140,7 +140,7 @@
     extra.innerHTML = `<div class="vip-page">
       <header class="vip-intro">
         <div class="vip-intro-copy">
-          <div class="vip-signature"><img src="assets/membership/crown.svg" alt="">Rizzora VIP</div>
+          <div class="vip-signature"><img src="assets/membership/crown.svg" alt="">awww VIP</div>
           <h1 tabindex="-1">Stay a little<br><em>longer.</em></h1>
           <p>Hear the smile in his voice. Share one more photo before you say goodnight.</p>
         </div>
@@ -206,7 +206,7 @@
   let packMethod = "";
   function checkout() {
     if (!signedIn) {
-      extra.innerHTML = `${heading("RIZZORA VIP", "A little closer.", "Sign in to continue with your selected plan.")}<button class="button button-primary" type="button" data-checkout-login>Log in & continue${image("arrow")}</button><a class="ip-back" href="#membership">Change plan</a>`;
+      extra.innerHTML = `${heading("awww VIP", "A little closer.", "Sign in to continue with your selected plan.")}<button class="button button-primary" type="button" data-checkout-login>Log in & continue${image("arrow")}</button><a class="ip-back" href="#membership">Change plan</a>`;
       return;
     }
     if (checkoutState !== "review") {
@@ -218,7 +218,7 @@
       return;
     }
     const plan = cycles[cycle];
-    extra.innerHTML = `${heading("CHECKOUT · PREVIEW", "Your VIP membership.")}<div class="ip-membership-layout"><section><h2>Rizzora VIP · ${cycles[cycle].label}</h2>${benefits}</section><form id="payment-form">${paymentMethods}<dl class="ip-order"><div><dt>Billing period</dt><dd>${cycles[cycle].period}</dd></div><div><dt>Starting price (USD)</dt><dd>${plan.trialDays ? `$0 for ${plan.trialDays} days` : `${plan.first} for the first ${plan.unit}`}</dd></div>${plan.trialDays ? `<div><dt>After the trial</dt><dd>${plan.first} for the first ${plan.unit}</dd></div>` : ""}<div><dt>Renews at</dt><dd>${plan.regular} per ${plan.unit}</dd></div><div><dt>Included allowance</dt><dd>60,000 Stamina / month</dd></div></dl><p class="ip-disclosure">Simulation only. No card or billing information is collected.</p><label class="ip-consent"><input type="checkbox" id="payment-consent" required>I understand this is a payment preview with no charge.</label><div class="ip-actions"><button class="button button-primary" type="submit">Simulate payment${image("arrow")}</button><button class="text-link" type="button" data-payment-fail>Simulate failure</button><button class="text-link" type="button" data-payment-cancel>Cancel</button></div></form></div>`;
+    extra.innerHTML = `${heading("CHECKOUT · PREVIEW", "Your VIP membership.")}<div class="ip-membership-layout"><section><h2>awww VIP · ${cycles[cycle].label}</h2>${benefits}</section><form id="payment-form">${paymentMethods}<dl class="ip-order"><div><dt>Billing period</dt><dd>${cycles[cycle].period}</dd></div><div><dt>Starting price (USD)</dt><dd>${plan.trialDays ? `$0 for ${plan.trialDays} days` : `${plan.first} for the first ${plan.unit}`}</dd></div>${plan.trialDays ? `<div><dt>After the trial</dt><dd>${plan.first} for the first ${plan.unit}</dd></div>` : ""}<div><dt>Renews at</dt><dd>${plan.regular} per ${plan.unit}</dd></div><div><dt>Included allowance</dt><dd>60,000 Stamina / month</dd></div></dl><p class="ip-disclosure">Simulation only. No card or billing information is collected.</p><label class="ip-consent"><input type="checkbox" id="payment-consent" required>I understand this is a payment preview with no charge.</label><div class="ip-actions"><button class="button button-primary" type="submit">Simulate payment${image("arrow")}</button><button class="text-link" type="button" data-payment-fail>Simulate failure</button><button class="text-link" type="button" data-payment-cancel>Cancel</button></div></form></div>`;
   }
   function packCheckout(id) {
     const pack = staminaPacks[id];
@@ -244,7 +244,7 @@
       ${window.RizzoraCenter.profileMarkup()}
       <section class="uc-level"></section>
       <section class="center-section"><h2>Membership</h2>
-        <div class="center-membership"><strong>${membership ? `Rizzora VIP · ${cycles[membership.cycle].label}` : "Free Plan"}</strong>
+        <div class="center-membership"><strong>${membership ? `awww VIP · ${cycles[membership.cycle].label}` : "Free Plan"}</strong>
           <a class="button button-primary" href="#membership">${membership ? "View plan" : "Become Premium"}${image("arrow")}</a></div>
       </section>
       <section class="uc-map" hidden></section>
@@ -293,12 +293,12 @@
     document.body.dataset.view = isHome ? "home" : hash === "discover" ? "discover" : isChat ? "chat" : "ip";
     document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === (isHome ? "home" : isChat ? "chat" : onMembership || onPackCheckout ? "membership" : hash)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (isChat) window.RizzoraChat.render(extra, hash.split("/")[1]);
-    else if (onPackCheckout) { packCheckout(packId); document.title = "Stamina Pack | Rizzora"; }
-    else if (onMembership) { membershipPage(); document.title = "VIP Membership | Rizzora"; }
-    else if (hash === "checkout") { checkout(); document.title = "Checkout Preview | Rizzora"; }
-    else if (hash === "account") { account(); document.title = "User Center | Rizzora"; }
-    else if (hash === "discover") { recommendations(); document.title = "Discover Characters | Rizzora"; }
-    else document.title = "Rizzora | Characters. Stories. Connection.";
+    else if (onPackCheckout) { packCheckout(packId); document.title = "Stamina Pack | awww"; }
+    else if (onMembership) { membershipPage(); document.title = "VIP Membership | awww"; }
+    else if (hash === "checkout") { checkout(); document.title = "Checkout Preview | awww"; }
+    else if (hash === "account") { account(); document.title = "User Center | awww"; }
+    else if (hash === "discover") { recommendations(); document.title = "Discover Characters | awww"; }
+    else document.title = "awww | AI companions, chats & games";
     closeMenu();
     const draftInput = hash.startsWith("chat/") ? extra.querySelector("#chat-message") : null;
     let focusTarget = isHome ? document.querySelector(".hero h1") : hash === "discover" ? document.querySelector("#discover-title") : extra.querySelector("h1");
@@ -356,7 +356,7 @@
     if (button.hasAttribute("data-payment-fail")) { checkoutState = "failed"; checkout(); }
     if (button.hasAttribute("data-payment-cancel")) { checkoutState = "cancelled"; checkout(); }
     if (button.hasAttribute("data-center-install")) {
-      showDialog('<h2 id="dialog-title">Install app</h2><p>App installation is unavailable in this preview. You can keep using Rizzora in your browser.</p>');
+      showDialog('<h2 id="dialog-title">Install app</h2><p>App installation is unavailable in this preview. You can keep using awww in your browser.</p>');
     }
     if (button.hasAttribute("data-center-supplement") && signedIn) {
       showDialog(`<h2 id="dialog-title">Stamina Supplement</h2><p>Choose a one-time pack to add Stamina.</p>

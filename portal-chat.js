@@ -91,7 +91,7 @@
     const menu=()=>openGames(id);
     function upgrade() {
       if (!signedIn) { pendingGame=id; portalAuth.open({character:c.shortName}); return; }
-      showDialog(`<h2 id="dialog-title">Between the lines</h2><p>Play a private branching story with ${c.shortName} with Rizzora VIP.</p><div class="ip-actions"><a class="button button-primary" href="#membership">Explore VIP</a><button class="text-link" type="button">All games</button></div>`);
+      showDialog(`<h2 id="dialog-title">Between the lines</h2><p>Play a private branching story with ${c.shortName} with awww VIP.</p><div class="ip-actions"><a class="button button-primary" href="#membership">Explore VIP</a><button class="text-link" type="button">All games</button></div>`);
       dialogContent.querySelector('a').onclick=()=>window.RizzoraIP.rememberGame(id);
       dialogContent.querySelector('.text-link').onclick=menu;
     }
@@ -175,7 +175,7 @@
       <header><h2>Messages</h2><a class="history-new" href="#discover" aria-label="Find a companion" title="Find a companion">+</a></header>
       <label class="history-search"><img src="assets/search.svg" alt=""><input type="search" aria-label="Search conversations" placeholder="Search companions…"></label>
       <nav class="history-threads" aria-label="Chat history"></nav>
-      <a class="history-vip" href="#membership"><span aria-hidden="true">♕</span><span><strong>Rizzora VIP</strong><small>${window.RizzoraIP.isVIP() ? 'View membership' : 'Explore member benefits'}</small></span></a>
+      <a class="history-vip" href="#membership"><span aria-hidden="true">♕</span><span><strong>awww VIP</strong><small>${window.RizzoraIP.isVIP() ? 'View membership' : 'Explore member benefits'}</small></span></a>
     </aside>`;
   }
   function refreshHistory() {
@@ -526,7 +526,7 @@
   }
   function render(container, id) {
     disposeProfile(); host = container; activeId = null;
-    document.title = 'Messages | Rizzora';
+    document.title = 'Messages | awww';
     if (id && !byId(id)) {
       host.innerHTML = '<header class="ip-page-heading"><h1>Character not found.</h1></header><a class="text-link" href="#discover">Explore the characters</a>';
       return;
@@ -547,7 +547,7 @@
     if (signedIn) lastOpened = id;
     const c = byId(id);
     selectedCharacter = c;
-    document.title = `Chat with ${c.shortName} | Rizzora`;
+    document.title = `Chat with ${c.shortName} | awww`;
     const state = thread(id);
     if (!state.unread) state.messages.forEach(message => { message.newArrival = false; });
     host.innerHTML = `<div class="chat-layout ${inbox ? 'show-inbox' : ''}">${historyPane()}<section class="chat-room" aria-label="Conversation with ${c.shortName}"><header class="chat-heading"><a class="chat-back" href="#chat" aria-label="Back to conversations">←</a><span class="avatar-wrap"><span class="stamina-ring" role="meter" aria-label="${c.shortName} stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.stamina}" title="Stamina: ${state.stamina}%" style="--remaining:${state.stamina}%"><img src="${c.image}" alt=""></span><button class="avatar-profile" type="button" data-show-chat-profile aria-label="${c.shortName}’s profile"></button></span><div><h1 tabindex="-1">${c.shortName}</h1><p class="chat-presence"></p></div>${chatTools()}</header><div class="chat-log" id="chat-log" role="log" aria-label="Messages with ${c.shortName}" aria-live="polite" aria-relevant="additions" tabindex="0"></div><div class="chat-starters" role="group" aria-label="Conversation starters" hidden></div><p class="chat-status" id="chat-status" role="status"></p><form id="chat-form" class="chat-composer"><label for="chat-message">Message ${c.shortName}</label><div class="chat-input-row"><textarea id="chat-message" rows="2" maxlength="1000" placeholder="Say something…"></textarea><button class="button button-primary" id="chat-send" type="submit">Send</button></div></form></section><div class="chat-profile-slot"></div><dialog class="chat-profile-dialog" aria-labelledby="chat-profile-title"></dialog></div>`;

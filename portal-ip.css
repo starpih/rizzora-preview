@@ -62,7 +62,7 @@ body[data-view="home"] .site-header { background: rgb(255 255 255 / 5%); -webkit
   background-size: cover; background-position: center, center 29%;
 }
 .vip-intro-copy { padding: 30px clamp(24px, 4vw, 52px); width: 48%; }
-.vip-signature { display: flex; align-items: center; gap: 10px; color: #f5dba9; font: 650 12px/1.2 var(--font-body); letter-spacing: .16em; text-transform: uppercase; }
+.vip-signature { display: flex; align-items: center; gap: 10px; color: #f5dba9; font: 650 12px/1.2 var(--font-body); letter-spacing: .16em; }
 .vip-signature img { width: 34px; height: 28px; }
 .vip-intro h1 { margin: 18px 0 14px; color: #fff5eb; font: 500 clamp(46px, 5.2vw, 72px)/.97 var(--font-display); letter-spacing: -.035em; }
 .vip-intro h1 em { color: #f3cfb7; }

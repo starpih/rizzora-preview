@@ -54,7 +54,7 @@
   const soon = (icon,title,text) => `<div class="moment-row future"><span class="moment-glyph">${icon}</span><span><b>${title}</b><small>${text}</small></span><small>Soon</small></div>`;
   function open(character,games,activities,startActivity) {
     function page(title,body,actions,kind='',back=null) {
-      const head = `<header class="moment-bar"><span class="moment-wordmark"><img alt="" src="assets/logo.svg">RIZZORA</span><span class="moment-balance" aria-label="Stamina balance">⚡ ${fmt(balance())}</span></header>`;
+      const head = `<header class="moment-bar"><span class="moment-wordmark"><img alt="awww" src="assets/awww-wordmark.svg"></span><span class="moment-balance" aria-label="Stamina balance">⚡ ${fmt(balance())}</span></header>`;
       showDialog(`<section class="moments ${kind}">${kind==='scene'?'':head}<div class="moment-body">${back?btn('back','‹','moment-back'):''}<h2 tabindex="-1" id="dialog-title">${title}</h2>${body}</div></section>`,{focusSelector:'#dialog-title'});
       const root=dialogContent.querySelector('.moments');
       if(back) { actions.back=back; root.querySelector('.moment-back').setAttribute('aria-label','Back'); }
@@ -76,7 +76,7 @@
     }
     function drawPage(message='') {
       page('Chris’s Moments',`<p class="moment-intro">Sweet lines, voice notes, private photos, and live videos from Chris.</p><div class="moment-byline"><img src="assets/chris.png" alt=""> Featuring Chris Jones · 16 moments</div>
-        <div class="moment-deck" aria-hidden="true"><i></i><i></i><i></i><i><b>R</b></i></div>
+        <div class="moment-deck" aria-hidden="true"><i></i><i></i><i></i><i><img src="assets/awww-wordmark.svg" alt=""></i></div>
         <p class="moment-caption"><strong>${free()?'1 free draw':'Free draw used'}</strong> ${free()?'available today':'· Come back tomorrow'}</p><p class="moment-hint">SSR guaranteed within ${Math.max(1,50-state.pity)} draws</p>
         ${btn('one','Draw ×1 · '+(free()?'Free':'⚡ 1,000'),'moment-gold')}${btn('ten','Draw ×10 · ⚡ 9,000','moment-secondary')}
         ${message?`<p role="status" class="moment-notice">${message}</p>`:''}<div class="moment-links">${btn('collection','My collection ('+count()+'/16) ›')}<details><summary>Odds &amp; rules</summary><p>Your first card is On Deck. After that, each draw has a 2% SSR, 18% SR, or 80% R chance. Your 50th draw without an SSR guarantees one. Duplicates give 100, 30, or 10 hearts by rarity. One single draw is free per local calendar day.</p></details></div>`,{one:()=>draw(1),ten:()=>draw(10),collection:()=>collection(drawPage)},'draw',lobby);
