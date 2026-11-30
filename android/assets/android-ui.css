@@ -229,7 +229,21 @@ html::-webkit-scrollbar, #app::-webkit-scrollbar, #app *::-webkit-scrollbar { di
 #modal .m-box { margin-block:auto }
 .pr-hero { height:min(calc(var(--frame-height) * .54),440px) }
 @media (min-width:700px) and (pointer:fine), (min-width:700px) and (min-height:500px) {
-  :root { --frame-width:412px; --frame-height:min(732px,calc(var(--safe-height) - 32px)); --frame-radius:24px }
+  :root { --frame-width:412px; --frame-height:min(917px,var(--safe-height)); --frame-radius:24px }
   body { background:color-mix(in srgb,var(--page) 87%,var(--text)) }
   #app { box-shadow:0 8px 36px #100a182b }
 }
+#previewRail { display:none }
+#previewBrand { min-width:0 }
+#previewControl { display:grid; gap:5px; color:var(--secondary) }
+#previewControl span { font-size:13px; font-weight:600 }
+#previewAccount { border:0; border-radius:6px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer }
+#previewBrand #previewControl span { display:none }
+#previewBrand #previewAccount { width:100%; max-width:96px; height:23px; font-size:11px }
+#previewBrand:has(#previewControl) .brand img { height:29px }
+@media (min-width:820px) {
+  #previewRail { display:block; position:fixed; top:max(16px,var(--frame-top)); right:calc(100% - var(--frame-left) + 18px); width:154px }
+  #previewRail select { padding:9px 6px; font-size:14px }
+}
+.guest-name, .guest-me, .app:not(.meet-signed-in) :is(.member-me,#s-shop .acct-name,#s-shop .acct-mail,#s-shop .acct-ava,#stBoxes,#recLink,#chatDot,#bellBadge) { display:none }
+.app:not(.meet-signed-in) .guest-me, .app:not(.meet-signed-in) .guest-name { display:block }

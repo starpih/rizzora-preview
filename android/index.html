@@ -890,8 +890,8 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #meetLogin form{display:grid;gap:10px;text-align:center}
 #meetLogin .ghost{color:var(--text);border-color:var(--line)}
 #guestPremium{display:none}
-.app:has(#s-meet.on):not(.meet-signed-in) #guestPremium{display:inline-flex}
-.app:has(#s-meet.on):not(.meet-signed-in) #stPill{display:none}
+.app:not(.meet-signed-in) #guestPremium{display:inline-flex}
+.app:not(.meet-signed-in) #stPill{display:none}
 .meet-hearts{position:absolute;z-index:6;inset:auto 0 60px;text-align:center;pointer-events:none;color:var(--meet-affection);font-size:22px}
 .meet-hearts span{position:absolute;animation:meetHearts .5s ease-out both}
 @keyframes meetHearts{from{opacity:1;transform:translate(0,0) scale(.7)}to{opacity:0;transform:translate(var(--drift),-72px) scale(1.2)}}
@@ -946,7 +946,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
 .chris-chat .send{background:var(--meet-primary);color:white}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=0986bdb02f">
+<link rel="stylesheet" href="assets/android-ui.css?v=348efaf130">
 </head>
 <body>
 <template id="chrisTools">
@@ -957,9 +957,15 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
           <button type="button" data-tool="drama" aria-label="Short drama" title="Short drama"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M7 4 4 9m9-5-3 5m9-5-3 5m-5 3 3 2-3 2Z"/></svg></button>
         </div>
 </template>
+<aside id="previewRail" aria-label="预览设置"></aside>
 <div class="app" id="app">
   <header class="top">
-    <div class="brand" role="img" aria-label="awww"><img class="logo-color" src="assets/awww-color.png" alt=""><img class="logo-white" src="assets/awww-white.png" alt=""></div>
+    <div id="previewBrand">
+      <div class="brand" role="img" aria-label="awww"><img class="logo-color" src="assets/awww-color.png" alt=""><img class="logo-white" src="assets/awww-white.png" alt=""></div>
+      <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
+        <option value="guest">未登录</option><option value="free">已登录 · 非 VIP</option><option value="premium">已登录 · VIP</option>
+      </select></label>
+    </div>
     <div class="top-actions">
       <button class="pill theme-ico" id="themeBtn" aria-label="Switch to light mode"></button>
       <button class="pill" id="bell" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bellBadge" hidden>0</span></button>
@@ -996,7 +1002,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
     <section class="screen" id="s-thread"><div class="thread" id="thread"></div></section>
     <section class="screen" id="s-profile"><div class="pr" id="profile"></div></section>
 
-    <section class="screen" id="s-me"><div class="pad">
+    <section class="screen" id="s-me"><div class="pad guest-me"><h1 class="h">Me</h1><p class="sub">Sign in to see your profile and constellation.</p><button id="meSignIn" class="btn amber">Sign in</button></div><div class="pad member-me">
       <div class="pf">
         <div class="pf-ava"><button class="acct-ava pf-ava-btn" id="pfAvaBtn" aria-label="Change profile photo">X</button><button class="pf-cam" id="pfCam" aria-label="Change photo"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button></div>
         <div class="pf-meta">
@@ -1178,6 +1184,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         <div class="acct-meta">
           <span class="acct-lbl">Account</span>
           <b class="acct-name">xumei mu</b>
+          <b class="guest-name">Guest</b>
           <span class="acct-mail">xumeimu@gmail.com</span>
           <span class="acct-badge" id="shopBadge">Free Account</span>
         </div>
@@ -1362,7 +1369,7 @@ const DAY = 864e5;
 let buckets = [], purchases = [];
 function addBucket(b){ buckets.push({ left:b.total, ...b }); syncStamina(); }
 function spendStamina(n){
-  if (stamina < n) return false;
+  if (!signedIn || stamina < n) return false;
   const order = buckets.filter(b => b.left > 0).sort((a, b) => (a.exp ?? Infinity) - (b.exp ?? Infinity));
   for (const b of order){ const take = Math.min(b.left, n); b.left -= take; n -= take; if (!n) break; }
   syncStamina(); return true;
@@ -1372,7 +1379,7 @@ function fmtDate(t){
   return `${d.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })} ${d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" })}`;
 }
 function syncStamina(){
-  stamina = buckets.reduce((sum, b) => sum + b.left, 0);
+  stamina = signedIn ? buckets.reduce((sum, b) => sum + b.left, 0) : 0;
   $("stBal").textContent = fmtSt(stamina);
   $("stPill").setAttribute("aria-label", stamina > 0 ? `Stamina: ${stamina.toLocaleString("en-US")}. View details` : "Stamina: 0. Top up");
   /* one panel, one row per source: packs (pink) and the subscription's monthly allowance (gold) */
@@ -1407,14 +1414,21 @@ function depthStyle(el, depth){
 
 let signedIn = false;
 const login = $("meetLogin");
+function requestDemoLogin(reason){
+  login.returnValue = "";
+  $("loginReason").textContent = reason;
+  login.showModal();
+}
 login.addEventListener("close", () => {
+  const onCard = $("s-meet").classList.contains("on");
   if (login.returnValue === "signin"){
-    signedIn = true;
-    $("app").classList.add("meet-signed-in");
-    toast("Signed in. You're back at your card.");
+    setPreviewAccount(premium ? "premium" : "free");
+    toast(onCard ? "Signed in. You're back at your card." : "Signed in.");
   }
-  resumeMeetVideo();
-  topEl()?.querySelector('[data-choice="like"]').focus({ preventScroll:true });
+  if (onCard){
+    resumeMeetVideo();
+    topEl()?.querySelector('[data-choice="like"]').focus({ preventScroll:true });
+  }
 });
 function resumeMeetVideo(){
   const video = topEl()?.querySelector(".photo.on video");
@@ -1578,9 +1592,7 @@ function decide(action, el = topEl()){
   const c = byId(el.dataset.id);
   if (!signedIn){
     resetCard(el);
-    login.returnValue = "";
-    $("loginReason").textContent = `Sign in to choose ${firstName(c)} and save your matches.`;
-    login.showModal();
+    requestDemoLogin(`Sign in to choose ${firstName(c)} and save your matches.`);
     el.querySelector(".photo.on video")?.pause();
     return;
   }
@@ -1715,6 +1727,11 @@ function faceHTML(c){ return c.avatar ? `<img src="${c.avatar}" alt="${c.name}">
 function avatar(c){ return `<div class="ava">${faceHTML(c)}</div>`; }
 function renderChats(){
   const box = $("chatsList");
+  if (!signedIn){
+    box.innerHTML = '<h1 class="h">Chats</h1><p class="sub">Sign in to view your conversations.</p><button class="btn amber" id="chatsSignIn">Sign in</button>';
+    $("chatsSignIn").onclick = () => requestDemoLogin("Sign in to view your conversations.");
+    return;
+  }
   if (!matches.length){
     box.innerHTML = `<h1 class="h">Chats</h1><p class="sub">No conversations yet. Like someone on Meet and they might message you first.</p><button class="btn amber" id="goMeet">Go to Meet</button>`;
     $("goMeet").onclick = () => show("meet");
@@ -1778,6 +1795,7 @@ function msgHTML(m, i, arr, c){
 
 let rec = null;
 function openThread(id){
+  if (!signedIn){ show("chats"); return; }
   activeThread = id;
   const c = byId(id), m = matches.find(x => x.id === id), first = firstName(c);
   m.unread = 0; m.nextPush = Infinity; syncChatBadge();
@@ -2069,6 +2087,43 @@ const PLANS = [
   { id:"yearly", name:"Yearly Access", price:"$89.95", was:"$179.90", side:"$0.24 per day" }
 ];
 let plan = "quarterly", premium = null;
+let savedAllowance = null;
+function monthlyAllowance(label){
+  const reset = new Date();
+  reset.setMonth(reset.getMonth() + 1);
+  return {type:"premium", label, total:60000, left:60000, exp:reset.getTime()};
+}
+function setPreviewAccount(state){
+  signedIn = state !== "guest";
+  if (state === "free" && premium){
+    savedAllowance = buckets.find(b => b.type === "premium");
+    buckets = buckets.filter(b => b.type !== "premium");
+    premium = null;
+  } else if (state === "premium" && !premium){
+    const allowance = savedAllowance || monthlyAllowance(PLANS[0].name);
+    premium = allowance.label;
+    buckets.push(allowance);
+    savedAllowance = null;
+  }
+  $("app").classList.toggle("meet-signed-in", signedIn);
+  syncStamina();
+  renderMe();
+  const screen = document.querySelector(".screen.on").id.slice(2);
+  if (screen === "profile" && profileReading?.from === "discover") updateProfileAction(profileReading.id, true);
+  else if (!signedIn && screen === "profile") history.back();
+  else if (!signedIn && screen === "thread") show("chats");
+  else if (!signedIn && ["notifs","settings","records"].includes(screen)) show(screen === "settings" ? "me" : "shop");
+  else if (screen === "chats") renderChats();
+  if (signedIn && premium){
+    plan = PLANS.find(p => p.name === premium).id;
+    renderPlans();
+  }
+  if (signedIn && screen === "thread"){
+    const ring = $("thread").querySelector(".stamina-ring circle");
+    const capacity = buckets.reduce((sum, b) => sum + b.total, 0);
+    ring?.setAttribute("stroke-dasharray", (capacity ? 100 * stamina / capacity : 0) + " 100");
+  }
+}
 function renderPlans(){
   $("plans").innerHTML = PLANS.map(p => `<button class="plan${p.id === plan ? " on" : ""}" role="radio" aria-checked="${p.id === plan}" data-id="${p.id}">
     <span class="pl-main"><span class="pl-name">${p.name}</span><span class="pl-price"><b>${p.price}</b><s>${p.was}</s></span>
@@ -2078,14 +2133,13 @@ function renderPlans(){
 }
 renderPlans();
 $("getPremium").onclick = () => {
+  if (!signedIn){ requestDemoLogin("Sign in to activate Premium."); return; }
   if (premium) { toast(`You’re on ${premium}. Demo only.`); return; }
   if (!$("agree").checked) { toast("Please agree to the Payment Terms and Refund Policy first."); return; }
   premium = PLANS.find(p => p.id === plan).name;
-  $("getPremium").textContent = "Premium active"; $("getPremium").classList.add("done");
   toast(`${premium} activated. Demo only — no payment taken.`);
   const pl = PLANS.find(p => p.id === plan), now = Date.now();
-  const reset = new Date(now); reset.setMonth(reset.getMonth() + 1);
-  addBucket({ type:"premium", label:premium, total:60000, exp:reset.getTime() });
+  addBucket(monthlyAllowance(premium));
   purchases.unshift({ title:`${premium} subscription`, price:pl.price, st:60000, t:now });
   notify({ kind:"premium", title:`${premium} is active`, body:"60,000 stamina added to your balance. Enjoy unlimited chats.", go:"shop" });
   renderMe();
@@ -2093,10 +2147,14 @@ $("getPremium").onclick = () => {
 
 /* ---------- Me ---------- */
 function renderMe(){
-  const vip = !!premium;
+  const vip = signedIn && !!premium;
+  $("previewAccount").value = !signedIn ? "guest" : vip ? "premium" : "free";
+  $("getPremium").textContent = vip ? "Premium active" : "Get Premium";
+  $("getPremium").classList.toggle("done", vip);
+  $("shopLogout").textContent = signedIn ? "Log out" : "Sign in";
   const cycle = vip ? { monthly:"Monthly", quarterly:"Quarterly", yearly:"Yearly" }[PLANS.find(p => p.name === premium).id] : "";
   $("membPlan").innerHTML = vip ? `<span class="m-prem">Premium</span><span class="m-cycle">${cycle} Billing</span>` : "Free Plan";
-  $("shopBadge").textContent = vip ? "Premium" : "Free Account";
+  $("shopBadge").textContent = !signedIn ? "Not signed in" : vip ? "Premium" : "Free Account";
   $("shopBadge").classList.toggle("vip", vip);
   $("goPlans").textContent = vip ? "View Plan" : "Become Premium, get 60K st/month";
 }
@@ -2105,7 +2163,8 @@ $("recLink").onclick = () => show("records");
 $("recBack").onclick = () => show("shop");
 $("plBack").onclick = () => show("shop");
 $("shopInstall").onclick = () => toast("Use your browser’s “Add to Home Screen” to install Awww.");
-$("shopLogout").onclick = () => toast("Log out is disabled in this demo.");
+$("shopLogout").onclick = () => signedIn ? setPreviewAccount("guest") : requestDemoLogin("Sign in to view your account.");
+$("meSignIn").onclick = () => requestDemoLogin("Sign in to see your profile and constellation.");
 $("stamina").onclick = () => show("stamina");
 const TRAITS = {
   value:["💎","Self-worth","How clearly you know what you deserve, and how comfortably you ask for it."],
@@ -2191,6 +2250,7 @@ $("stRail").querySelectorAll(".pk").forEach(b => b.onclick = () => {
   b.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
 });
 $("stCheckout").onclick = () => {
+  if (!signedIn){ requestDemoLogin("Sign in to buy stamina."); return; }
   if (!$("stAgree").checked) { toast("Please agree to the Payment Terms and Refund Policy first."); return; }
   const p = PACKS.find(x => x.id === pack);
   toast(`Added ${fmt(p.st + p.bonus)} stamina. Demo only — no payment taken.`);
@@ -2302,6 +2362,7 @@ function returnFromProfile(){
     }
     return;
   }
+  if (!signedIn){ show("chats"); return; }
   show("thread");
   const box = $("msgs");
   box.scrollTop = reading.atBottom ? box.scrollHeight : reading.top;
@@ -2316,6 +2377,12 @@ window.addEventListener("popstate", event => {
     openProfile(id, from, false);
   }
 });
+function profileCanChat(id, browsing){
+  return !browsing || (signedIn && matches.some(m => m.id === id));
+}
+function updateProfileAction(id, browsing){
+  $("prActionLabel").textContent = (profileCanChat(id, browsing) ? "Chat with " : "Meet ") + firstName(byId(id));
+}
 function openProfile(id, from = "thread", push = true){
   const browsing = from === "discover";
   if (browsing){
@@ -2326,7 +2393,6 @@ function openProfile(id, from = "thread", push = true){
   }
   if (push) history.pushState({companionProfile:id, from}, "");
   const c = byId(id), first = firstName(c), hero = photoPool(c)[0] || c.avatar;
-  const canChat = !browsing || matches.some(m => m.id === id);
   const item = (ico, label, value, full) => value ? `<div class="pr-item${full ? " full" : ""}"><span class="pr-ico"><svg class="i" viewBox="0 0 24 24">${PR_ICO[ico]}</svg></span><div class="pr-v"><span>${label}</span>${value}</div></div>` : "";
   const chips = list => `<div class="pr-chips">${list.map(t => `<span class="pr-chip">${esc(t)}</span>`).join("")}</div>`;
   $("profile").innerHTML = `
@@ -2346,7 +2412,8 @@ function openProfile(id, from = "thread", push = true){
         ${item("smile", "Personality", c.tags && chips(c.tags.slice(0, 8)), true)}
       </div>
     </div>
-    <div class="pr-cta"><button class="pr-chat" id="prChat"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>${canChat ? "Chat with" : "Meet"} ${esc(first)}</button></div>`;
+    <div class="pr-cta"><button class="pr-chat" id="prChat"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span id="prActionLabel"></span></button></div>`;
+  updateProfileAction(id, browsing);
   const leave = action => {
     if (profileReading.leaving) return;
     profileReading.leaving = true;
@@ -2354,7 +2421,7 @@ function openProfile(id, from = "thread", push = true){
     history.back();
   };
   $("prBack").onclick = () => leave();
-  $("prChat").onclick = () => leave(canChat ? "chat" : "meet");
+  $("prChat").onclick = () => leave(profileCanChat(id, browsing) ? "chat" : "meet");
   show("profile");
   $("s-profile").scrollTop = 0;
   $("prBack").focus({preventScroll:true});
@@ -2379,7 +2446,7 @@ const PUSHES = {
   elliot:["August just put his head on my knee, like he knew I was thinking about someone.","Rainy evening here. How are you holding up today, honestly?","No pressure to answer. I just wanted to leave the door open."]
 };
 setInterval(() => {
-  if (!$("prPush").checked) return;
+  if (!signedIn || !$("prPush").checked) return;
   const now = Date.now();
   matches.forEach(m => {
     if (m.id === activeThread || (m.pushed || 0) >= PUSH_MAX || !(now >= (m.nextPush || Infinity))) return;
@@ -2524,6 +2591,7 @@ function gDraw(n){
 }
 /* an SSR makes him bring it up in chat if you've matched */
 function gSsrHook(card){
+  if (!signedIn) return;
   const m = matches.find(x => x.id === card.cid); if (!m) return;
   const c = byId(card.cid);
   const title = card.title || "Our moment";
@@ -2581,7 +2649,7 @@ function gSpeak(id){
 }
 function gReveal(cards){
   const box = $("gxIn"), one = cards.length === 1;
-  const messageCard = cards.find(card => card.rar === "SSR" && matches.some(m => m.id === card.cid));
+  const messageCard = signedIn && cards.find(card => card.rar === "SSR" && matches.some(m => m.id === card.cid));
   const origin = $("s-album").classList.contains("on") ? "album" : $("s-touch").classList.contains("on") ? "touch" : "gacha";
   box.style.position = "relative";
   box.innerHTML = `<div class="gx-h">${one ? "Tap the card" : `${cards.length} cards · tap to reveal`}</div>
@@ -2992,10 +3060,18 @@ function show(tab){
   if (tab === "meet") syncVideos(); else stage.querySelectorAll("video").forEach(v => v.pause());
 }
 $("tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) show(t.dataset.tab === "meet" ? meetMode : t.dataset.tab); });
-$("bell").onclick = () => show("notifs");
+$("bell").onclick = () => signedIn ? show("notifs") : requestDemoLogin("Sign in to see your notifications.");
 $("guestPremium").onclick = () => show("plans");
 $("stPill").onclick = () => show(stamina > 0 ? "shop" : "stamina");
 syncStamina();
+renderMe();
+$("previewAccount").onchange = e => setPreviewAccount(e.target.value);
+const widePreview = matchMedia("(min-width:820px)");
+function placePreviewControl(){
+  $(widePreview.matches ? "previewRail" : "previewBrand").appendChild($("previewControl"));
+}
+widePreview.addEventListener("change", placePreviewControl);
+placePreviewControl();
 
 renderDeck();
 </script>
