@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-focus-mode="pointer">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -511,7 +511,7 @@ svg.i.f{fill:currentColor}
 .star.lit .s-core{fill:#fff;opacity:1}
 .s-ray{fill:#FFE3F4;opacity:.85}
 .s-ring{fill:none;stroke:#EA4EB8;stroke-width:1.6}
-.star:focus-visible .s-ring,.star:focus-visible .s-halo{stroke:#EA4EB8;stroke-width:1.5}
+html[data-focus-mode="keyboard"] .star:focus-visible .s-ring,html[data-focus-mode="keyboard"] .star:focus-visible .s-halo{stroke:#EA4EB8;stroke-width:1.5}
 .s-lbl{fill:rgba(235,231,248,.62);font-family:"Manrope",Arial,sans-serif;font-size:10.5px;font-weight:700;text-anchor:middle;letter-spacing:.02em}
 .star.sel .s-lbl{fill:#F7A8DA}
 .tw{animation:tw 3.2s ease-in-out infinite}
@@ -982,8 +982,8 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   #s-thread .th-head{padding-inline:8px}
 }
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=f62bf9dfcb">
-<link rel="stylesheet" href="assets/chat-relationship.css?v=0f97b90b8d">
+<link rel="stylesheet" href="assets/android-ui.css?v=da59b0aa97">
+<link rel="stylesheet" href="assets/chat-relationship.css?v=90d1c64676">
 </head>
 <body>
 <template id="chrisTools">
@@ -1288,6 +1288,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="assets/focus-mode.js?v=1942bdb0c8"></script>
 <script src="assets/relationship.js?v=c61d7f4d74"></script>
 <script>
 const CHARACTERS = [
@@ -1898,7 +1899,7 @@ function openThread(id){
     <div class="th-head"><button class="back" id="back" aria-label="Back to chats"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}${hasMoments ? `<svg class="stamina-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="ringGradient"><stop stop-color="var(--meet-primary)"/><stop offset="1" stop-color="#c5a3ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="${remaining} 100"/></svg>` : ""}</button>
       <div class="th-who"><div class="th-name"><b>${esc(first)}</b><span class="presence-dot${c.online === false ? " offline" : ""}" role="img" aria-label="${c.online === false ? "Offline" : "Online"}"></span></div>${relationshipHeaderHTML(id)}</div>
-      <div class="th-header-actions"><button class="th-btn crown" id="thCrown" aria-label="Premium"><img src="assets/premium-crown.svg" alt=""></button>
+      <div class="th-header-actions"><button class="th-btn crown" id="thCrown" aria-label="Premium"${premium ? " hidden" : ""}><img src="assets/premium-crown.svg" alt=""></button>
         <button class="th-btn" id="thMore" aria-label="More interactions" aria-haspopup="dialog" aria-expanded="false"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div>
     <div class="msgs" id="msgs"></div>
     <div class="chat-bottom">
@@ -2270,6 +2271,8 @@ $("getPremium").onclick = () => {
 /* ---------- Me ---------- */
 function renderMe(){
   const vip = signedIn && !!premium;
+  const crown = $("thCrown");
+  if (crown) crown.hidden = vip;
   $("previewAccount").value = !signedIn ? "guest" : vip ? "premium" : "free";
   $("getPremium").textContent = vip ? "Premium active" : "Get Premium";
   $("getPremium").classList.toggle("done", vip);

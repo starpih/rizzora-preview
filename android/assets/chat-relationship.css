@@ -28,11 +28,12 @@
 .presence-dot.offline { background:var(--presence-offline) }
 .relationship-button { display:flex; align-items:center; gap:7px; width:100%; min-height:26px; padding:0; border:0; background:none; color:var(--relationship-ink); cursor:pointer; text-align:left }
 .relationship-level { flex:none; border:1px solid color-mix(in srgb,var(--relationship-badge) 45%,transparent); background:color-mix(in srgb,var(--relationship-badge) 14%,transparent); color:var(--relationship-badge); padding:2px 7px; border-radius:99px; font:600 10px/14px system-ui,sans-serif; white-space:nowrap }
-.relationship-track { display:block; flex:1; min-width:18px; height:6px; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--relationship-badge) 23%,transparent) }
+.relationship-track { display:block; flex:.5 1 0%; min-width:9px; height:6px; border-radius:99px; overflow:hidden; background:color-mix(in srgb,var(--relationship-badge) 23%,transparent) }
 .relationship-track i { display:block; height:100%; border-radius:inherit; background:var(--chat-sent-gradient); transition:width .55s ease }
 .relationship-count { display:flex; align-items:center; gap:3px; flex:none; font:600 11px/18px system-ui,sans-serif }
 .heart-symbol { width:14px; height:14px; fill:currentColor; stroke:none; flex:none }
-.th-header-actions { display:flex; flex:none; align-items:center; gap:0 }
+.th-header-actions { display:flex; flex:none; align-items:center; justify-content:flex-end; min-width:68px; gap:0 }
+#thCrown[hidden] { display:none }
 #s-thread .th-header-actions button { width:34px; min-height:44px; padding:6px }
 .th-header-actions img { width:23px; height:23px }
 .th-header-actions .i { width:21px; height:21px }
@@ -98,6 +99,7 @@
   #s-thread .th-head { gap:4px; padding-inline:6px }
   #s-thread .th-head .back { width:22px }
   #s-thread .th-header-actions button { width:28px }
+  .th-header-actions { min-width:56px }
   .relationship-button { gap:4px }
   .relationship-level { padding-inline:4px; font-size:9px }
   .relationship-count { font-size:10px; gap:2px }
