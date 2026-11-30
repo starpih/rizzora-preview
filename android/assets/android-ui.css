@@ -28,6 +28,8 @@
   --meet-tag-border: var(--action-primary);
   --meet-tag-fill: color-mix(in srgb, var(--action-primary) 30%, transparent);
   --meet-stamina: #f7a516;
+  --header-control-size: 36px;
+  --meet-toolbar-height: 42px;
   --nav-height: 66px;
   --nav-bottom: 16px;
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 16px);
@@ -57,7 +59,8 @@
 .install-mark { width:30px; height:22px; object-fit:contain }
 .top { flex:none; min-height:76px; padding:14px 20px; gap:12px }
 .top-actions { gap:10px }
-.top .pill { min-height:42px; min-width:42px; font-size:14px }
+.top .pill { height:var(--header-control-size); min-height:var(--header-control-size); min-width:var(--header-control-size); font-size:14px }
+.top :is(#themeBtn,#bell) { width:var(--header-control-size); padding:0; flex:none }
 @media(max-width:350px),(max-height:600px) {
   .top { min-height:64px; padding:10px 14px }
   .top-actions { gap:6px }
@@ -103,7 +106,7 @@
 .btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, #s-thread .send {
   background:var(--button-fill); color:var(--on-action); border-color:transparent;
 }
-.card .act.like { background:var(--meet-affection); color:var(--on-action) }
+.meet-actions .act.like { background:var(--meet-affection); color:var(--on-action) }
 .btn.wide, :root:not([data-theme="dark"]) .btn.premium, .pr-chat { box-shadow:none }
 .btn:is(.amber,.premium):active, .pr-chat:active { background:var(--action-pressed) }
 .btn.line { border-color:var(--line) }
@@ -160,8 +163,7 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 .chip.on { color:var(--on-action); background:var(--action-primary) }
 /* Discover keeps its toolbar in place while the character directory scrolls. */
 #s-discover { overflow:hidden }
-.discover-tools { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0 5.34%; min-height:42px }
-#s-discover .discover-tools .mode-sw { align-self:center; margin:0 }
+.meet-toolbar { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0 5.34%; height:var(--meet-toolbar-height); min-height:var(--meet-toolbar-height) }
 #discoverToggle { position:relative; display:grid; place-items:center; width:44px; height:42px; border:0; background:none; color:var(--secondary) }
 #discoverToggle .i { width:22px; height:22px }
 .search-lens, .search-cross { transform-origin:center; transition:transform 180ms ease,opacity 180ms ease }

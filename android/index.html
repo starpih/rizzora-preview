@@ -864,13 +864,16 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 
 /* Android For You */
 :root{--meet-primary:#7429e8;--meet-affection:#ed4db6}
-#s-meet .mode-sw,#s-discover .mode-sw{align-self:flex-start;gap:6px;margin:4px 5.34% 12px}
+#s-meet .mode-sw,#s-discover .mode-sw{align-self:center;gap:6px;margin:0}
+.mode-sw button[data-mode="meet"]{width:73px}
+.mode-sw button[data-mode="discover"]{width:86px}
 .mode-sw button{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:transparent;line-height:1.4;font-size:13px;font-weight:500}
 .mode-sw button.on{border-color:var(--meet-tab-ink);color:var(--meet-tab-ink)}
 .meet-primary,#mChat{background:var(--meet-primary);color:white}
 .mode-sw button.on::after{display:none}
 .stage{margin:0 5.34% 24px;min-height:0}
-.card{--choice-size:60px;--choice-bottom:15px;border-radius:24px;transform-origin:center bottom;box-shadow:none}
+#s-meet{--choice-size:60px;--choice-bottom:15px;--meet-actions-lift:18px}
+.card{border-radius:24px;transform-origin:center bottom;box-shadow:none}
 .card.behind,.card.gone{pointer-events:none}
 .card.behind .bars,.card.moving .bars{visibility:hidden}
 .scrim{height:100%;background:linear-gradient(180deg,#180f2112,transparent 39%,#180f2180 68%,#100b19f5)}
@@ -882,19 +885,20 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .card .tag{font:600 12px/1.2 system-ui,sans-serif;padding:5px 9px;border:1px solid var(--meet-tag-border);background:var(--meet-tag-fill);color:white}
 .card .quote{margin:8px 0 2px;font:italic 400 15px/1.5 Georgia,serif}
 .card .more{display:inline-block;margin:0;padding:0 3px;border:0;background:transparent;color:var(--meet-affection);font:700 13px/22px system-ui,sans-serif;vertical-align:baseline;white-space:nowrap}
-.card .actions{bottom:var(--choice-bottom);gap:clamp(14px,6vw,24px)}
-.card .actions .act{width:var(--choice-size);height:var(--choice-size);box-shadow:none}
-.card .act.pass{background:white;color:#675362}
-.card .act.save{background:var(--meet-stamina);color:white}
-.card .save-price{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;min-width:45px;height:18px;padding:0 6px;border-radius:999px;background:white;color:#9a4b08;font:800 11px/1 system-ui,sans-serif;white-space:nowrap}
-.card .save-price img{width:10px;height:12px}
-.card .act.save[aria-pressed="true"]{background:var(--action-primary)}
-.card .act.save[aria-pressed="true"] .save-price{color:var(--action-primary)}
+.meet-actions{bottom:calc(var(--nav-clearance) + 8px + var(--choice-bottom) + var(--meet-actions-lift));height:var(--choice-size);z-index:7;gap:clamp(14px,6vw,24px)}
+.meet-actions[hidden]{display:none}
+.meet-actions .act{width:var(--choice-size);height:var(--choice-size);box-shadow:none}
+.meet-actions .act.pass{background:white;color:#675362}
+.meet-actions .act.save{background:var(--meet-stamina);color:white}
+.meet-actions .save-price{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;min-width:45px;height:18px;padding:0 6px;border-radius:999px;background:white;color:#9a4b08;font:800 11px/1 system-ui,sans-serif;white-space:nowrap}
+.meet-actions .save-price img{width:10px;height:12px}
+.meet-actions .act.save[aria-pressed="true"]{background:var(--action-primary)}
+.meet-actions .act.save[aria-pressed="true"] .save-price{color:var(--action-primary)}
 .card .extra p{margin:6px 0}
 .card .info.open{overflow-y:auto;overscroll-behavior:contain}
 .card:has(.info.open) .scrim{height:100%}
 .card .extra[hidden]{display:none}
-.card .act.like:active svg{transform:scale(1.16)}
+.meet-actions .act.like:active svg{transform:scale(1.16)}
 .card.gone .stamp.like{color:white;background:var(--meet-affection)}
 #meetLogin,.modal{width:min(380px,calc(100% - 32px));max-height:90%;inset:0;margin:auto;border:0;border-radius:24px;padding:24px}
 #meetLogin{background:var(--bg);color:var(--text)}
@@ -911,9 +915,9 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #meetLogin p{color:var(--muted);margin-bottom:8px}
 .modal[open]{display:flex;background:transparent}
 @media(max-height:580px){
-  .card{--choice-size:44px;--choice-bottom:12px}
+  #s-meet{--choice-size:44px;--choice-bottom:12px;--meet-actions-lift:12px}
   .card .info{bottom:calc(var(--choice-size) + var(--choice-bottom) + 16px);max-height:calc(100% - 110px)}
-  .card .actions .i{width:22px;height:22px}
+  .meet-actions .i{width:22px;height:22px}
 }
 
 /* Android conversation */
@@ -1009,9 +1013,9 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 
   <div class="screens">
     <section class="screen" id="s-discover">
-      <div class="discover-tools">
-        <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" aria-pressed="false">For You</button><button data-mode="discover" class="on" aria-pressed="true">Discover</button></div>
-        <button id="discoverToggle" aria-label="Search Discover" aria-expanded="false" aria-controls="discoverSearch">
+      <div class="meet-toolbar discover-tools">
+        <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" aria-pressed="false">For You</button><button data-mode="discover" class="on" aria-pressed="true">Explore</button></div>
+        <button id="discoverToggle" aria-label="Search Explore" aria-expanded="false" aria-controls="discoverSearch">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g class="search-lens"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></g><path class="search-cross" d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </div>
@@ -1026,8 +1030,15 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
     </div></section>
 
     <section class="screen on" id="s-meet">
-      <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" class="on" aria-pressed="true">For You</button><button data-mode="discover" aria-pressed="false">Discover</button></div>
+      <div class="meet-toolbar">
+        <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" class="on" aria-pressed="true">For You</button><button data-mode="discover" aria-pressed="false">Explore</button></div>
+      </div>
       <div class="stage" id="stage"></div>
+      <div class="actions meet-actions" id="meetActions" role="group" aria-label="Character actions">
+        <button class="act pass" data-choice="nope" aria-label="Pass"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="act save" data-choice="save" aria-pressed="false"><svg class="i f" aria-hidden="true" viewBox="0 0 24 24"><path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.83 5.73 6.33.92a.53.53 0 0 1 .3.91l-4.58 4.46 1.08 6.3a.53.53 0 0 1-.77.56L12 18.2l-5.67 2.98a.53.53 0 0 1-.77-.56l1.08-6.3-4.58-4.46a.53.53 0 0 1 .3-.91l6.33-.92z"/></svg><span class="save-price"><img alt="" src="assets/stamina.svg"><span>500</span></span></button>
+        <button class="act like big" data-choice="like" aria-label="Like"><svg class="i f" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+      </div>
 
     </section>
 
@@ -1466,7 +1477,7 @@ login.addEventListener("close", () => {
   }
   if (onCard){
     resumeMeetVideo();
-    topEl()?.querySelector(`[data-choice="${loginCardAction}"]`)?.focus({ preventScroll:true });
+    $("meetActions").querySelector(`[data-choice="${loginCardAction}"]`)?.focus({ preventScroll:true });
     loginCardAction = "like";
   }
 });
@@ -1492,14 +1503,7 @@ function makeCard(c){
       <p class="quote">“${c.tagline}” <button class="more" aria-label="More about ${firstName(c)}" aria-expanded="false" aria-controls="about-${c.id}"><span aria-hidden="true">… </span><span class="more-label">more</span></button></p>
       <div class="extra" id="about-${c.id}" hidden><p>${c.origin}</p><p>${c.bio}</p></div>
     </div>
-      <div class="actions">
-        <button class="act pass" data-choice="nope" aria-label="Pass"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <button type="button" class="act save" data-choice="save" aria-pressed="false"><svg class="i f" aria-hidden="true" viewBox="0 0 24 24"><path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.83 5.73 6.33.92a.53.53 0 0 1 .3.91l-4.58 4.46 1.08 6.3a.53.53 0 0 1-.77.56L12 18.2l-5.67 2.98a.53.53 0 0 1-.77-.56l1.08-6.3-4.58-4.46a.53.53 0 0 1 .3-.91l6.33-.92z"/></svg><span class="save-price"><img alt="" src="assets/stamina.svg"><span>${SAVE_COST}</span></span></button>
-        <button class="act like big" data-choice="like" aria-label="Like"><svg class="i f" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
-      </div>`;
-  el.querySelectorAll("[data-choice]").forEach(button => {
-    button.onclick = () => decide(button.dataset.choice, el);
-  });
+    `;
   el.querySelector(".more").addEventListener("click", e => {
     const open = el.querySelector(".info").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", open);
@@ -1510,7 +1514,6 @@ function makeCard(c){
     if (open) video?.pause();
     else resumeMeetVideo();
   });
-  updateSaveButton(el);
   attach(el);
   el.querySelectorAll("video").forEach(v => v.addEventListener("ended", () => {
     if (el === topEl() && !storyPaused()) advance(el);
@@ -1595,7 +1598,8 @@ function toggleSound(e){
 }
 function emptyState(){
   $("s-meet").classList.add("done");
-  stage.innerHTML = `<div class="empty"><h3>That’s everyone for tonight</h3><p>Browse the directory to find someone to meet.</p><button class="btn amber" id="restart">Discover more</button></div>`;
+  $("meetActions").hidden = true;
+  stage.innerHTML = `<div class="empty"><h3>That’s everyone for tonight</h3><p>Browse the directory to find someone to meet.</p><button class="btn amber" id="restart">Explore more</button></div>`;
   $("restart").onclick = () => { meetMode = "discover"; show(meetMode); };
 }
 function renderDeck(){
@@ -1606,6 +1610,7 @@ function renderDeck(){
   ids.slice().reverse().forEach(id => stage.appendChild(makeCard(byId(id))));
   [...stage.querySelectorAll(".card")].reverse().forEach((el, d) => depthStyle(el, d));
   syncVideos();
+  syncMeetActions();
 }
 function fillAndRestack(){
   const live = [...stage.querySelectorAll(".card:not(.gone)")];
@@ -1618,6 +1623,7 @@ function fillAndRestack(){
     el.style.transition = reduce ? "none" : "transform .28s ease, opacity .28s ease"; depthStyle(el, d);
   });
   syncVideos();
+  syncMeetActions();
   if (!queue.length) setTimeout(emptyState, 340);
 }
 function resetCard(el){
@@ -1633,9 +1639,16 @@ function setStamp(s, v){
   s.style.transform = `scale(${(.6 + .4 * v).toFixed(3)})`;
 }
 
-function updateSaveButton(card){
+function syncMeetActions(){
+  const card = topEl();
+  const controls = $("meetActions");
+  controls.hidden = !card || $("s-meet").classList.contains("done");
+  controls.querySelectorAll("[data-choice]").forEach(button => {
+    button.disabled = !card || !!stage.querySelector(".gone");
+  });
+  if (!card) return;
   const saved = signedIn && savedCharacters.has(card.dataset.id);
-  const button = card.querySelector(".act.save");
+  const button = controls.querySelector(".act.save");
   const name = firstName(byId(card.dataset.id));
   button.setAttribute("aria-pressed", String(saved));
   button.setAttribute("aria-label", saved ? name + " saved" : `Save ${name} for ${SAVE_COST} stamina`);
@@ -1643,12 +1656,16 @@ function updateSaveButton(card){
   button.querySelector(".save-price span").textContent = saved ? "Saved" : SAVE_COST;
 }
 
+$("meetActions").querySelectorAll("[data-choice]").forEach(button => {
+  button.onclick = () => decide(button.dataset.choice);
+});
+
 function decide(action, el = topEl()){
-  if (!el || el !== topEl() || stage.querySelector(".gone") || login.open || $("modal").open) return;
+  if (!el || el !== topEl() || stage.querySelector(".gone") || dragging || login.open || $("modal").open) return;
   const c = byId(el.dataset.id);
   if (!signedIn){
     resetCard(el);
-    loginCardAction = action === "save" ? "save" : "like";
+    loginCardAction = ["save", "nope", "like"].includes(action) ? action : "like";
     requestDemoLogin(action === "save" ? `Sign in to save ${firstName(c)} to your favorites.` : `Sign in to choose ${firstName(c)} and save your matches.`);
     el.querySelector(".photo.on video")?.pause();
     return;
@@ -1660,9 +1677,9 @@ function decide(action, el = topEl()){
       return;
     }
     savedCharacters.add(c.id);
-    updateSaveButton(el);
+    syncMeetActions();
     syncSavedFilter();
-    toast(`${firstName(c)} saved. Find them in Discover → Saved.`);
+    toast(`${firstName(c)} saved. Find them in Explore → Saved.`);
     return;
   }
   if (action === "spark"){
@@ -1692,7 +1709,7 @@ function decide(action, el = topEl()){
   setStamp(el.querySelector(action === "like" ? ".like" : action === "nope" ? ".nope" : ".spark"), 1);
   if (navigator.vibrate) navigator.vibrate(12);
   queue = queue.filter(id => id !== c.id);
-  setTimeout(() => el.remove(), reduce ? 0 : 420);
+  setTimeout(() => { el.remove(); syncMeetActions(); }, reduce ? 0 : 420);
   fillAndRestack();
   if (action !== "nope" && !matches.find(m => m.id === c.id)){
     showMatch(c, action);
@@ -2149,7 +2166,7 @@ function selectInterest(tag){
 function setDiscoverSearch(open){
   $("discoverSearch").hidden = !open;
   $("discoverToggle").setAttribute("aria-expanded", open);
-  $("discoverToggle").setAttribute("aria-label", open ? "Close and clear search" : "Search Discover");
+  $("discoverToggle").setAttribute("aria-label", open ? "Close and clear search" : "Search Explore");
   if (open) $("discoverQuery").focus({preventScroll:true});
   else if (document.activeElement === $("discoverQuery")) $("discoverToggle").focus({preventScroll:true});
 }
@@ -2209,7 +2226,7 @@ function setPreviewAccount(state){
   }
   $("app").classList.toggle("meet-signed-in", signedIn);
   if (signedIn) checkRelationshipReminders();
-  stage.querySelectorAll(".card").forEach(updateSaveButton);
+  syncMeetActions();
   syncSavedFilter();
   syncStamina();
   renderMe();
@@ -2502,7 +2519,7 @@ function openProfile(id, from = "thread", push = true){
   const chips = list => `<div class="pr-chips">${list.map(t => `<span class="pr-chip">${esc(t)}</span>`).join("")}</div>`;
   $("profile").innerHTML = `
     <div class="pr-hero"><img src="${hero}" alt="${esc(c.name)}">
-      <div class="pr-top"><button class="pr-back" id="prBack" aria-label="Back to ${browsing ? "Discover" : "chat"}"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b>${esc(first)}</b></div></div>
+      <div class="pr-top"><button class="pr-back" id="prBack" aria-label="Back to ${browsing ? "Explore" : "chat"}"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b>${esc(first)}</b></div></div>
     <div class="pr-body">
       <h1 class="pr-name">${esc(c.name)}</h1>
       <p class="pr-bio">${esc(c.bio)}</p>
