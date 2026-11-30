@@ -979,6 +979,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 }
 </style>
 <link rel="stylesheet" href="assets/android-ui.css?v=f62bf9dfcb">
+<link rel="stylesheet" href="assets/chat-relationship.css?v=0f97b90b8d">
 </head>
 <body>
 <template id="chrisTools">
@@ -1276,6 +1277,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="assets/relationship.js?v=c61d7f4d74"></script>
 <script>
 const CHARACTERS = [
   { id:"chris", name:"Chris Jones", age:22, chatBg:"assets/chat-chris-closeup.webp", avatar:"assets/4ed4514fbbcdb1d43656123dfc825619.jpg",
@@ -1828,6 +1830,7 @@ function seedThread(c){
   if (pool[1]) msgs.push({ from:"them", type:"image", src:pool[1], t:now });
   const vt = "I’d rather say this one out loud. I’m really glad we matched.";
   msgs.push({ from:"them", type:"voice", text:vt, dur:voiceDur(vt), t:now });
+  msgs.forEach((message,i) => message.uid = `${c.id}:opening:${i}`);
   return { id:c.id, msgs, r:0, p:2 };
 }
 
@@ -1857,7 +1860,7 @@ function msgHTML(m, i, arr, c, day){
   const speaker = mine ? "You" : esc(firstName(c));
   return `<div class="mrow ${mine ? "me" : "them"}${cont ? " cont" : ""}" role="group" aria-label="${speaker}">
     ${mine ? "" : `<div class="msg-ava" aria-hidden="true">${cont ? "" : faceHTML(c)}</div>`}
-    <div class="m-col"><div class="chat-glass">${body}${cont ? "" : `<time datetime="${new Date(m.t).toISOString()}">${fmtTime(m.t)}</time>`}</div></div>
+    <div class="m-col"><div class="chat-glass${m.type === "image" ? " photo-message" : ""}">${body}${cont ? "" : `<time datetime="${new Date(m.t).toISOString()}">${fmtTime(m.t)}</time>`}</div>${messageLikeHTML(m,i,c.id)}</div>
   </div>`;
 }
 
@@ -1877,9 +1880,9 @@ function openThread(id){
     <div class="th-bg" style="background-image:url('${bg}')" aria-hidden="true"></div>
     <div class="th-head"><button class="back" id="back" aria-label="Back to chats"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}${hasMoments ? `<svg class="stamina-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="ringGradient"><stop stop-color="var(--meet-primary)"/><stop offset="1" stop-color="#c5a3ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="${remaining} 100"/></svg>` : ""}</button>
-      <div class="th-who"><b>${esc(first)}</b><small><span class="live"></span>Online</small></div>
-      ${hasMoments ? $("chrisTools").innerHTML : `<button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
-      <button class="th-btn" id="thMore" aria-label="More options"><svg class="i f" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}</div>
+      <div class="th-who"><div class="th-name"><b>${esc(first)}</b><span class="presence-dot${c.online === false ? " offline" : ""}" role="img" aria-label="${c.online === false ? "Offline" : "Online"}"></span></div>${relationshipHeaderHTML(id)}</div>
+      <div class="th-header-actions"><button class="th-btn crown" id="thCrown" aria-label="Premium"><img src="assets/premium-crown.svg" alt=""></button>
+        <button class="th-btn" id="thMore" aria-label="More interactions" aria-haspopup="dialog" aria-expanded="false"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div>
     <div class="msgs" id="msgs"></div>
     <div class="chat-bottom">
       ${suggestions.length ? `<section class="reply-options" aria-labelledby="replyOptionsLabel">
@@ -1907,21 +1910,13 @@ function openThread(id){
   $("thAva").onclick = () => openProfile(id);
   if (hasMoments){
     $("thAva").title = `View Chris’s profile · ${Math.round(remaining)}% stamina`;
-    $("thread").querySelector(".chat-tools").onclick = event => {
-      const button = event.target.closest("[data-tool]");
-      if (!button) return;
-      if (button.dataset.tool === "game") openGacha("thread");
-      else toast("Coming soon");
-    };
     $("msgIn").placeholder = "Say something…";
-  } else {
-    $("thCrown").onclick = () => show("plans");
-    $("thMore").onclick = () => toast("More options aren’t included in this demo.");
   }
   const sendRec = () => {
     const d = (Date.now() - rec.start) / 1000; stopRec();
     const text = MY_VOICE_LINES[(m.v = (m.v || 0) + 1) % MY_VOICE_LINES.length];
-    m.msgs.push({ from:"me", type:"voice", text, dur:Math.max(2, d), t:Date.now() }); renderMsgs(m, true); reply(c, m, "", true);
+    m.msgs.push({ from:"me", type:"voice", text, dur:Math.max(2, d), t:Date.now() }); renderMsgs(m, true);
+    heartAward(id, "voice", {}, [...$("msgs").querySelectorAll(".mrow.me")].at(-1)); reply(c, m, "", true);
   };
   $("micBtn").onclick = () => rec ? sendRec() : startRec();
   $("recCancel").onclick = () => stopRec();
@@ -1930,10 +1925,13 @@ function openThread(id){
     if (rec) return sendRec();
     const v = $("msgIn").value.trim(); if (!v) return;
     m.msgs.push({ from:"me", type:"text", text:v, t:Date.now() }); $("msgIn").value = ""; renderMsgs(m, true);
+    heartAward(id, "text", {}, [...$("msgs").querySelectorAll(".mrow.me")].at(-1));
     reply(c, m, v);
   };
   const box = $("msgs");
   box.onclick = e => {
+    const liked = e.target.closest("[data-like]");
+    if (liked) return likeChatMessage(m, +liked.dataset.like, liked);
     const moment = e.target.closest("[data-moment]");
     if (moment){
       const card = gBuildPool().find(card => card.id === moment.dataset.moment && card.cid === id);
@@ -1957,6 +1955,7 @@ function openThread(id){
   };
   show("thread");
   renderMsgs(m, false);
+  bindRelationshipHeader(id);
 }
 function reply(c, m, said, viaVoice = false){
   const s = said.toLowerCase(), pool = photoPool(c);
@@ -2209,6 +2208,7 @@ function setPreviewAccount(state){
     savedAllowance = null;
   }
   $("app").classList.toggle("meet-signed-in", signedIn);
+  if (signedIn) checkRelationshipReminders();
   stage.querySelectorAll(".card").forEach(updateSaveButton);
   syncSavedFilter();
   syncStamina();
@@ -2688,6 +2688,7 @@ function gDraw(n){
     const dup = (gOwned[card.id] || 0) > 0;
     gOwned[card.id] = (gOwned[card.id] || 0) + 1;
     if (dup) gHearts += G_HEART_DUP[card.rar];
+    heartAward(card.cid, "draw", {rarity:card.rar});
     if (card.rar === "SSR") gSsrHook(card);
     return { ...card, dup };
   });
@@ -2949,7 +2950,7 @@ function tcPlay(key, counts, onDone){
     return;
   }
   tcBusy = true; tcLast = key; tcCur = key;
-  if (counts){ tcTouches++; tcSeen.add(key); }
+  if (counts){ tcTouches++; tcSeen.add(key); if (key !== "gift_give") heartAward("chris", "touch"); }
   tcB.src = tcUrls[key]; tcB.muted = !tcSound; tcB.currentTime = 0;
   /* show the reaction layer only once its first frame is painted, so no empty (black) player ever shows */
   const reveal = () => tcB.classList.add("on");
@@ -3096,6 +3097,7 @@ function tcGiftClose(){ $("tcGift").hidden = true; renderGacha(); }
 $("tgMain").onclick = () => {
   if (tgState === "closed"){
     tgState = "opening"; tgPrize = tcGiftPick(); store.set("rz-gift-day", tcToday());
+    heartAward("chris", "present");
     $("tgBox").className = "tg-box opened"; tcBuzz(true);
     const r = $("tgBox").getBoundingClientRect(); tcHeart(r.left + r.width / 2, r.top + r.height / 2, true);
     setTimeout(() => {
@@ -3180,5 +3182,6 @@ placePreviewControl();
 
 renderDeck();
 </script>
+<script src="assets/chat-relationship.js?v=c3c85fa136"></script>
 </body>
 </html>
