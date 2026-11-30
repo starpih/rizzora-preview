@@ -1,0 +1,129 @@
+/* Android UI · Portal Light and Portal Dark */
+:root {
+  --action-primary: #7429e8;
+  --action-pressed: #5d21ba;
+  --on-action: white;
+  --affection: #ed4db6;
+  --page: #faf7f2;
+  --bg: var(--page);
+  --app-bg: var(--page);
+  --surface: white;
+  --raised: #f0e8ef;
+  --text: #231c26;
+  --muted: #706371;
+  --secondary: #554b58;
+  --line: rgb(51 32 53 / 17%);
+  --accent-text: var(--action-primary);
+  --nav-glass: rgb(255 255 255 / 45%);
+  --premium-ink: #79581c;
+  --premium-surface: #f2eee8;
+  --voice-ink: #7d418d;
+  --meet-primary: var(--action-primary);
+  --meet-affection: var(--affection);
+  --nav-height: 66px;
+  --nav-bottom: max(16px, env(safe-area-inset-bottom));
+  --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 16px);
+}
+:root[data-theme="dark"] {
+  --page: #18121f;
+  --bg: var(--page);
+  --app-bg: var(--page);
+  --surface: #211a2a;
+  --raised: #2b2237;
+  --text: #f5f2fa;
+  --muted: #91869e;
+  --secondary: #bdb4c6;
+  --line: rgb(255 255 255 / 13%);
+  --accent-text: #c5a3ff;
+  --nav-glass: rgb(71 60 80 / 45%);
+  --premium-ink: #e6c980;
+  --premium-surface: #352c33;
+  --voice-ink: #c5a3ff;
+}
+.brand img { display:block; width:78px; height:39px; object-fit:contain }
+.brand .logo-white, [data-theme="dark"] .brand .logo-color { display:none }
+[data-theme="dark"] .brand .logo-white { display:block }
+.gb .gb-mark, .gc.small .gb-mark { width:52%; height:auto; max-width:108px; border-radius:0; background:none; box-shadow:none }
+.install-mark { width:30px; height:22px; object-fit:contain }
+.top .pill { background:var(--surface); border-color:var(--line); font-size:14px }
+.top .badge, .tabs .dot { background:var(--affection); color:#241326 }
+#guestPremium { color:var(--premium-ink) }
+
+/* The five destinations keep their existing routes and order. */
+.tabs {
+  --active-index:0;
+  --active-width:clamp(92px,25vw,104px);
+  --nav-pad:10px;
+  --motion:220ms cubic-bezier(.2,.8,.2,1);
+  position:absolute; z-index:8; isolation:isolate; left:4%; right:4%; bottom:var(--nav-bottom);
+  height:var(--nav-height); align-items:center; gap:2px; padding:8px var(--nav-pad);
+  border:0; border-radius:999px; background:var(--nav-glass);
+  backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px);
+  box-shadow:inset 0 1px 2px #ffffff1f,0 4px 12px #100a183d;
+}
+.tabs::before {
+  content:""; position:absolute; z-index:-1; top:50%; transform:translateY(-50%);
+  left:calc(var(--nav-pad) + (100% - 2 * var(--nav-pad) - var(--active-width)) / 4 * var(--active-index));
+  width:var(--active-width); height:48px; border-radius:999px; background:var(--action-primary);
+  transition:left var(--motion),opacity var(--motion);
+}
+.tabs:not(:has([aria-current="page"]))::before { opacity:0 }
+.tabs .tab {
+  flex:1 1 0; min-width:0; height:48px; padding:0; border-radius:999px; flex-direction:row;
+  align-items:center; justify-content:center; gap:0; color:var(--secondary);
+  font:600 14px/1 system-ui,sans-serif;
+  transition:flex-basis var(--motion),flex-grow var(--motion),color 120ms;
+}
+.tabs .tab.on { flex:0 0 var(--active-width); color:var(--on-action) }
+.tabs .tab .ico { width:24px; height:24px; background:none; color:inherit; box-shadow:none }
+.tabs .ico svg { width:24px; height:24px; stroke-width:2.55 }
+.tab-label { max-width:0; opacity:0; overflow:hidden; white-space:nowrap; transition:max-width var(--motion),opacity 145ms,margin var(--motion) }
+.tab.on .tab-label { max-width:60px; margin-left:7px; opacity:1 }
+.tabs .dot { left:auto; right:2px; top:0 }
+#app:not(.immersive) .screen > .pad { padding-bottom:var(--nav-clearance) }
+#s-meet .stage { margin-bottom:calc(var(--nav-clearance) + 8px) }
+
+.btn, .pr-chat, .reply-option, .chip { border-radius:999px }
+.btn.amber, .btn.premium, #mChat, .pr-chat, .chip.on {
+  background:var(--action-primary); color:var(--on-action); border-color:transparent;
+}
+.btn.wide, :root:not([data-theme="dark"]) .btn.premium, .pr-chat { box-shadow:none }
+.btn:is(.amber,.premium):active, .pr-chat:active { background:var(--action-pressed) }
+.btn.line { border-color:var(--line) }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px }
+input[type="checkbox"] { accent-color:var(--action-primary) }
+.chip { padding:5px 12px; font-size:13px }
+.plan.on, .pk.on { border-color:var(--action-primary); box-shadow:0 0 0 1px var(--action-primary) }
+.row, .p-row, .plan, .pk { border-radius:18px }
+.acct-badge.vip { color:var(--premium-ink); background:var(--premium-surface); border-color:transparent }
+#s-shop .memb { background:var(--raised); border:0 }
+#s-shop .memb:has(.m-prem) {
+  background:linear-gradient(112deg,#f7f2e6,#eddfc2 62%,#e6d6b9);
+  --text:#493925; --muted:#665339; --line:rgb(100 79 51 / 28%); color:var(--text);
+}
+#s-shop .memb .m-prem { color:inherit }
+#s-shop .memb:has(.m-prem) .btn { background:transparent; border:1px solid var(--line); color:inherit }
+#s-thread.chris-chat .voice.them .wave, #s-thread.chris-chat .voice.them .v-play { color:var(--voice-ink) }
+@media(max-width:350px),(max-height:600px) {
+  :root { --nav-height:58px; --nav-bottom:max(8px,env(safe-area-inset-bottom)) }
+  .tabs { --nav-pad:6px; left:3%; right:3% }
+  .tabs::before, .tabs .tab { height:44px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tabs::before, .tabs .tab, .tab-label { transition:none }
+}
+
+/* Selection and feedback on existing account, directory and profile controls. */
+.seg button.on { color:var(--accent-text); border-color:var(--action-primary) }
+.chips2 button.on, .sw input:checked + i { background:var(--action-primary); border-color:var(--action-primary) }
+.sw input:focus-visible + i, .fld textarea:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px }
+.nt-all:not(:disabled) { color:var(--accent-text) }
+.nt-dot, .ubadge { background:var(--affection) }
+.ubadge { color:#241326 }
+.acct-ava { background-color:var(--raised); background-image:none; color:var(--accent-text); box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--action-primary) }
+#s-profile { --bg:inherit; --surface:inherit; --text:inherit; --muted:inherit; --line:inherit; background:var(--page); color-scheme:inherit }
+.pr-hero::after, .pr-cta { background:linear-gradient(to bottom,transparent,var(--page)) }
+.pr-cta { background:linear-gradient(to bottom,transparent,var(--page) 45%) }
+.pr-bio { color:var(--secondary) }
+.pr-ico { background:color-mix(in srgb,var(--action-primary) 15%,transparent); border-color:var(--line); color:var(--accent-text) }
+.pr-chip { background:var(--raised); border-color:var(--line) }
