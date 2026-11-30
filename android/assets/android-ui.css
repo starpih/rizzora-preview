@@ -165,3 +165,31 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 @media(max-width:350px),(max-height:600px) {
   #s-thread.chris-chat .th-head { height:68px; padding-inline:8px }
 }
+
+/* Discover keeps its toolbar in place while the character directory scrolls. */
+#s-discover { overflow:hidden }
+.discover-tools { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0 5.34%; min-height:42px }
+#s-discover .discover-tools .mode-sw { align-self:center; margin:0 }
+#discoverToggle { position:relative; display:grid; place-items:center; width:44px; height:42px; border:0; background:none; color:var(--secondary) }
+#discoverToggle .i { width:22px; height:22px }
+.search-lens, .search-cross { transform-origin:center; transition:transform 180ms ease,opacity 180ms ease }
+.search-cross { opacity:0; transform:rotate(-45deg) scale(.7) }
+#discoverToggle[aria-expanded="true"] .search-lens { opacity:0; transform:rotate(45deg) scale(.7) }
+#discoverToggle[aria-expanded="true"] .search-cross { opacity:1; transform:none }
+#discoverToggle.has-query[aria-expanded="false"]::after { content:""; position:absolute; top:7px; right:8px; width:6px; height:6px; border-radius:50%; background:var(--accent-text) }
+.discover-search { flex:none; display:flex; gap:10px; align-items:center; margin:0 5.34% 10px; height:37px; color:var(--muted); border-bottom:1px solid var(--line) }
+.discover-search[hidden] { display:none }
+.discover-search:focus-within { color:var(--accent-text); border-color:var(--action-primary) }
+.discover-search .i { width:18px; height:18px }
+.discover-search input { flex:1; min-width:0; padding:4px 0; border:0; background:none; color:var(--text); font:inherit }
+.discover-search input:focus { outline:none }
+.discover-search input::placeholder { color:var(--muted) }
+.discover-search input:focus::placeholder { opacity:0 }
+.discover-search input::-webkit-search-cancel-button { display:none }
+#s-discover .browse-pad { min-height:0; flex:1; overflow-y:auto; overscroll-behavior-y:contain; overflow-anchor:none }
+#s-discover .chip.on { background:var(--action-primary); color:var(--on-action); border-color:transparent }
+.discover-empty { padding:22px 12px; color:var(--secondary) }
+.discover-empty h2 { margin:0; font-size:21px; color:var(--text) }
+.discover-empty p { margin:8px 0 20px }
+#discoverReset { padding:8px 0; background:none; border:0; color:var(--accent-text); font:inherit; font-weight:600 }
+@media (prefers-reduced-motion:reduce) { .search-lens, .search-cross { transition:none } }

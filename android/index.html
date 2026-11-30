@@ -948,7 +948,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
 .chris-chat .send{background:var(--meet-primary);color:white}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=2f3ba81ab9">
+<link rel="stylesheet" href="assets/android-ui.css?v=000ca7ccdd">
 </head>
 <body>
 <template id="chrisTools">
@@ -972,10 +972,20 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 
   <div class="screens">
     <section class="screen" id="s-discover">
-      <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" class="on" aria-pressed="true">For You</button><button data-mode="discover" aria-pressed="false">Discover</button></div>
-      <div class="pad browse-pad">
-      <div class="chips" id="chips"></div>
+      <div class="discover-tools">
+        <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" aria-pressed="false">For You</button><button data-mode="discover" class="on" aria-pressed="true">Discover</button></div>
+        <button id="discoverToggle" aria-label="Search Discover" aria-expanded="false" aria-controls="discoverSearch">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g class="search-lens"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></g><path class="search-cross" d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <label class="discover-search" id="discoverSearch" hidden>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="discoverQuery" aria-label="Search characters or interests" placeholder="Search characters or interests" autocomplete="off">
+      </label>
+      <div class="pad browse-pad" id="discoverList">
+      <div class="chips" id="chips" role="group" aria-label="Filter by interest"></div>
       <div class="grid" id="grid"></div>
+      <div class="discover-empty" id="discoverEmpty" hidden><h2>No characters found</h2><p>Try another search or reset your filters.</p><button id="discoverReset">Reset search and filters</button></div>
     </div></section>
 
     <section class="screen on" id="s-meet">
@@ -1967,22 +1977,75 @@ $("lightbox").onclick = closeLightbox;
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
 /* ---------- Discover ---------- */
-let filter = "All";
-function renderDiscover(){
-  const real = CHARACTERS.filter(isReal);
-  const picked = [];
-  real.forEach(c => { const t = c.tags.slice(0, 5).find(t => !picked.includes(t)); if (t) picked.push(t); });
-  const all = ["All", ...picked];
-  if (!all.includes(filter)) filter = "All";
-  $("chips").innerHTML = all.map(t => `<button class="chip${t === filter ? " on" : ""}" data-t="${t}">${t}</button>`).join("");
-  $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.t; renderDiscover(); });
-  const list = real.filter(c => filter === "All" || c.tags.slice(0, 5).includes(filter));
-  $("grid").innerHTML = list.map(c => `<button class="tile" data-id="${c.id}">${sceneHTML(c, c.video ? 0 : 1, true)}<div class="t-info"><b>${firstName(c)}</b><span>${c.tags[0]}</span></div></button>`).join("");
-  $("grid").querySelectorAll(".tile").forEach(t => t.onclick = () => {
-    queue = [t.dataset.id, ...queue.filter(id => id !== t.dataset.id)];
-    renderDeck(); show("meet");
-  });
+const discoverCast = CHARACTERS.filter(isReal);
+const interestsOf = c => [...c.tags, ...(c.hobbies || [])];
+const discoverFilters = ["All"];
+for (const c of discoverCast){
+  const tag = c.tags.slice(0, 5).find(t => !discoverFilters.includes(t));
+  if (tag) discoverFilters.push(tag);
 }
+for (const hobby of new Set(discoverCast.flatMap(c => c.hobbies || []))){
+  if (!discoverFilters.includes(hobby)) discoverFilters.push(hobby);
+}
+let selectedInterest = "All";
+function updateDiscoverResults(){
+  const terms = $("discoverQuery").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = discoverCast.filter(c => {
+    const interests = interestsOf(c);
+    const searchable = [c.name, c.short, c.nation, c.origin, ...interests].join(" ").toLowerCase();
+    return (selectedInterest === "All" || interests.includes(selectedInterest)) && terms.every(t => searchable.includes(t));
+  });
+  $("grid").innerHTML = list.map(c => `<button class="tile" data-id="${c.id}" aria-label="View ${esc(c.name)}’s profile">${sceneHTML(c, c.video ? 0 : 1, true)}<div class="t-info"><b>${esc(firstName(c))}</b><span>${esc(c.tags[0])}</span></div></button>`).join("");
+  $("discoverEmpty").hidden = list.length > 0;
+  $("discoverToggle").classList.toggle("has-query", terms.length > 0);
+  $("discoverList").scrollTop = 0;
+}
+function renderDiscover(){
+  if ($("chips").childElementCount) return;
+  $("chips").innerHTML = discoverFilters.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  selectInterest("All");
+}
+function selectInterest(tag){
+  selectedInterest = tag;
+  for (const chip of $("chips").children){
+    const on = chip.dataset.t === tag;
+    chip.classList.toggle("on", on);
+    chip.setAttribute("aria-pressed", on);
+  }
+  updateDiscoverResults();
+}
+function setDiscoverSearch(open){
+  $("discoverSearch").hidden = !open;
+  $("discoverToggle").setAttribute("aria-expanded", open);
+  $("discoverToggle").setAttribute("aria-label", open ? "Close and clear search" : "Search Discover");
+  if (open) $("discoverQuery").focus({preventScroll:true});
+  else if (document.activeElement === $("discoverQuery")) $("discoverToggle").focus({preventScroll:true});
+}
+$("discoverToggle").onclick = () => {
+  const opening = $("discoverSearch").hidden;
+  if (!opening && $("discoverQuery").value){ $("discoverQuery").value = ""; updateDiscoverResults(); }
+  setDiscoverSearch(opening);
+};
+$("discoverQuery").oninput = updateDiscoverResults;
+$("discoverQuery").onkeydown = e => {
+  if (e.key === "Escape"){ e.preventDefault(); $("discoverToggle").click(); $("discoverToggle").focus({preventScroll:true}); }
+};
+$("chips").onclick = e => { const chip = e.target.closest("[data-t]"); if (chip) selectInterest(chip.dataset.t); };
+$("grid").onclick = e => { const card = e.target.closest(".tile"); if (card) openProfile(card.dataset.id, "discover"); };
+$("discoverReset").onclick = () => {
+  $("discoverQuery").value = "";
+  selectInterest("All");
+  $("chips").scrollLeft = 0;
+  setDiscoverSearch(false);
+  $("discoverToggle").focus({preventScroll:true});
+};
+let discoverScrollTop = 0;
+$("discoverList").onscroll = () => {
+  if (!$("s-discover").classList.contains("on")) return;
+  const top = $("discoverList").scrollTop;
+  if (top > discoverScrollTop && !$("discoverSearch").hidden) setDiscoverSearch(false);
+  discoverScrollTop = top;
+};
 
 /* ---------- Shop ---------- */
 
@@ -2212,27 +2275,51 @@ function returnFromProfile(){
   const reading = profileReading;
   if (!reading) return;
   profileReading = null;
+  if (reading.from === "discover"){
+    show("discover");
+    $("discoverList").scrollTop = reading.top;
+    discoverScrollTop = $("discoverList").scrollTop;
+    $("chips").scrollLeft = reading.chipLeft;
+    $("grid").querySelector(`[data-id="${reading.id}"]`)?.focus({preventScroll:true});
+    if (reading.action === "chat") openThread(reading.id);
+    if (reading.action === "meet"){
+      queue = [reading.id, ...queue.filter(id => id !== reading.id)];
+      meetMode = "meet";
+      renderDeck();
+      show("meet");
+    }
+    return;
+  }
   show("thread");
   const box = $("msgs");
   box.scrollTop = reading.atBottom ? box.scrollHeight : reading.top;
   $("thAva").focus({preventScroll:true});
 }
 window.addEventListener("popstate", event => {
-  if (profileReading) returnFromProfile();
-  else if (activeThread && event.state?.companionProfile === activeThread && $("s-thread").classList.contains("on")){
-    openProfile(activeThread, false);
+  if (profileReading){ returnFromProfile(); return; }
+  const id = event.state?.companionProfile;
+  const from = event.state?.from || "thread";
+  if (byId(id) && ((from === "discover" && $("s-discover").classList.contains("on")) ||
+      (from === "thread" && activeThread === id && $("s-thread").classList.contains("on")))){
+    openProfile(id, from, false);
   }
 });
-function openProfile(id, push = true){
-  const box = $("msgs");
-  profileReading = {top:box.scrollTop, atBottom:box.scrollHeight - box.scrollTop - box.clientHeight < 5};
-  if (push) history.pushState({companionProfile:id}, "");
+function openProfile(id, from = "thread", push = true){
+  const browsing = from === "discover";
+  if (browsing){
+    profileReading = {from, id, top:$("discoverList").scrollTop, chipLeft:$("chips").scrollLeft};
+  } else {
+    const box = $("msgs");
+    profileReading = {from, id, top:box.scrollTop, atBottom:box.scrollHeight - box.scrollTop - box.clientHeight < 5};
+  }
+  if (push) history.pushState({companionProfile:id, from}, "");
   const c = byId(id), first = firstName(c), hero = photoPool(c)[0] || c.avatar;
+  const canChat = !browsing || matches.some(m => m.id === id);
   const item = (ico, label, value, full) => value ? `<div class="pr-item${full ? " full" : ""}"><span class="pr-ico"><svg class="i" viewBox="0 0 24 24">${PR_ICO[ico]}</svg></span><div class="pr-v"><span>${label}</span>${value}</div></div>` : "";
   const chips = list => `<div class="pr-chips">${list.map(t => `<span class="pr-chip">${esc(t)}</span>`).join("")}</div>`;
   $("profile").innerHTML = `
     <div class="pr-hero"><img src="${hero}" alt="${esc(c.name)}">
-      <div class="pr-top"><button class="pr-back" id="prBack" aria-label="Back to chat"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b>${esc(first)}</b></div></div>
+      <div class="pr-top"><button class="pr-back" id="prBack" aria-label="Back to ${browsing ? "Discover" : "chat"}"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b>${esc(first)}</b></div></div>
     <div class="pr-body">
       <h1 class="pr-name">${esc(c.name)}</h1>
       <p class="pr-bio">${esc(c.bio)}</p>
@@ -2247,10 +2334,17 @@ function openProfile(id, push = true){
         ${item("smile", "Personality", c.tags && chips(c.tags.slice(0, 8)), true)}
       </div>
     </div>
-    <div class="pr-cta"><button class="pr-chat" id="prChat"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Chat with ${esc(first)}</button></div>`;
-  $("prBack").onclick = $("prChat").onclick = () => history.back();
-  $("s-profile").scrollTop = 0;
+    <div class="pr-cta"><button class="pr-chat" id="prChat"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>${canChat ? "Chat with" : "Meet"} ${esc(first)}</button></div>`;
+  const leave = action => {
+    if (profileReading.leaving) return;
+    profileReading.leaving = true;
+    profileReading.action = action;
+    history.back();
+  };
+  $("prBack").onclick = () => leave();
+  $("prChat").onclick = () => leave(canChat ? "chat" : "meet");
   show("profile");
+  $("s-profile").scrollTop = 0;
   $("prBack").focus({preventScroll:true});
 }
 
