@@ -597,7 +597,11 @@ svg.i.f{fill:currentColor}
 .g-banner-cta.used{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
 /* reveal overlay */
 .gx{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:radial-gradient(ellipse at 50% 40%,rgba(70,58,122,.96),rgba(14,12,26,.97) 70%);color:#fff;overflow-y:auto}
-.gx[hidden]{display:none}
+.gx{width:100%;height:100%;max-width:440px;max-height:100%;border:0;margin:auto}
+.gx:not([open]){display:none}
+.gx::backdrop{background:#120f1de6}
+.gx-message{color:white;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.moment-link{justify-self:start}
 .gx-in{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto}
 .gx-h{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(235,231,248,.7)}
 .gx-acts{display:flex;gap:10px;width:100%;max-width:320px}
@@ -952,7 +956,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         <div class="chat-tools" role="group" aria-label="Chat actions">
           <button type="button" data-tool="video" aria-label="Video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="m15.5 10 5.5-3v10l-5.5-3"/></svg></button>
           <button type="button" data-tool="voice" aria-label="Voice call" title="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.3c1.1-.4 2.3-.1 2.8 1l1.4 3.1c.3.7.1 1.5-.5 2l-1.4 1c1.5 3 3 4.5 6 6l1-1.4c.5-.6 1.3-.8 2-.5l3.1 1.4c1.1.5 1.4 1.7 1 2.8-.5 1.5-1.6 2.6-3.3 2.6-6.4-.4-14.2-8.2-14.6-14.6 0-1.7 1-2.8 2.5-3.4Z"/></svg></button>
-          <button type="button" data-tool="game" aria-label="Open games" title="Open games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h8c2.1 0 3.7 1.2 4.2 3.2l1.2 5.8c.6 3.4-2 4.4-4.1 2.4l-2.8-2.4h-5l-2.8 2.4c-2.1 2-4.7 1-4.1-2.4l1.2-5.8C4.3 7.7 5.9 6.5 8 6.5Z"/><path d="M7.8 9.1v4m-2-2h4M16 10h.1m2 2h.1"/></svg></button>
+          <button type="button" data-tool="game" aria-label="Open Chris’s Moments" title="Chris’s Moments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h8c2.1 0 3.7 1.2 4.2 3.2l1.2 5.8c.6 3.4-2 4.4-4.1 2.4l-2.8-2.4h-5l-2.8 2.4c-2.1 2-4.7 1-4.1-2.4l1.2-5.8C4.3 7.7 5.9 6.5 8 6.5Z"/><path d="M7.8 9.1v4m-2-2h4M16 10h.1m2 2h.1"/></svg></button>
           <button type="button" data-tool="drama" aria-label="Short drama" title="Short drama"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M7 4 4 9m9-5-3 5m9-5-3 5m-5 3 3 2-3 2Z"/></svg></button>
         </div>
 </template>
@@ -1222,7 +1226,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
     </div>
   </dialog>
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbImg" alt=""><button class="lb-close" id="lbClose" aria-label="Close photo">×</button></div>
-  <div class="gx" id="gx" hidden role="dialog" aria-modal="true" aria-label="Card reveal"><div class="gx-in" id="gxIn"></div></div>
+  <dialog class="gx" id="gx" aria-label="Moment card"><div class="gx-in" id="gxIn"></div></dialog>
   <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -1740,6 +1744,9 @@ function msgHTML(m, i, arr, c){
       <div class="v-main"><button class="v-play" aria-label="Play voice message">${ICON.play}</button><span class="wave" aria-hidden="true">${waveHTML((m.text || "") + i)}</span><span class="v-dur">${c.id === "chris" ? `<span class="elapsed">0:00</span> / ` : ""}${fmtDur(m.dur)}</span></div>
       ${m.text ? `<button class="v-show" aria-expanded="${!!m.shown}">${m.shown ? "Hide text" : "Show text"}</button><p class="v-txt"${m.shown ? "" : " hidden"}>${esc(m.text)}</p>` : ""}</div>`;
   else body = `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}</div>`;
+  if (m.momentId){
+    body += `<button class="reply-option moment-link" data-moment="${esc(m.momentId)}">View ${esc(m.momentTitle)}</button>`;
+  }
   if (c.id === "chris"){
     return `<div class="mrow ${mine ? "me" : "them"}"><div class="m-col"><small class="sender">${mine ? "You" : esc(firstName(c))}</small><div class="chat-glass">${body}<time>${fmtTime(m.t)}</time></div></div></div>`;
   }
@@ -1771,6 +1778,7 @@ function openThread(id){
       <input id="msgIn" placeholder="Message ${esc(first)}…" autocomplete="off" aria-label="Message">
       <span class="rec-label" id="recLabel" hidden><span class="rec-dot"></span><span id="recTime">0:00</span><button type="button" class="rec-cancel" id="recCancel">Cancel</button></span>
       <button class="send" aria-label="Send">${ICON.send}</button></form>`;
+  $("msgIn").value = m.draft || "";
   $("back").onclick = () => show("chats");
   $("thAva").onclick = () => openProfile(id);
   if (androidChat){
@@ -1778,7 +1786,7 @@ function openThread(id){
     $("thread").querySelector(".chat-tools").onclick = event => {
       const button = event.target.closest("[data-tool]");
       if (!button) return;
-      if (button.dataset.tool === "game") show("play");
+      if (button.dataset.tool === "game") openGacha("thread");
       else toast("Coming soon");
     };
     $("msgIn").placeholder = "Say something…";
@@ -1802,6 +1810,12 @@ function openThread(id){
   };
   const box = $("msgs");
   box.onclick = e => {
+    const moment = e.target.closest("[data-moment]");
+    if (moment){
+      const card = gBuildPool().find(card => card.id === moment.dataset.moment && card.cid === id);
+      if (card && gOwned[card.id]) gZoom(card, false);
+      return;
+    }
     const suggestion = e.target.closest(".reply-option");
     if (suggestion){
       $("msgIn").value = suggestion.textContent;
@@ -2348,12 +2362,12 @@ const G_EXCLUSIVE = {
       { src:"assets/3f37562cb84296b05aca990daf8ea1ff.jpg", text:"It’s ninety degrees in here, and I’m still thinking about you." }
     ],
     ssr:[
-      { src:"assets/7c771115ffc5c699ef214d7812e48284.jpg", text:"Candles, bubbles, and one empty spot. Guess whose." }
+      { src:"assets/7c771115ffc5c699ef214d7812e48284.jpg", title:"Candlelight", chatLine:"I lit those candles before I took the photo. What song should we put on for a night like that?", text:"Candles, bubbles, and one empty spot. Guess whose." }
     ],
     live:[
-      { poster:"assets/7f19c401950f33c52930e50299d1cbda.jpg", video:"assets/99522ff7d6477aa0c8c06889a48a9a8a.mp4", text:"Fresh out of the shower. Don’t tell anyone you saw this." },
-      { poster:"assets/e9037186bb26929ea618f6235c4935ad.jpg", video:"assets/688c20629b8a95c3bb3e38ef3e885e75.mp4", text:"Lazy morning. The cat got here first, but the spot next to me is yours." },
-      { poster:"assets/f9bfc272d73d7571e8c160a4d23516ec.jpg", video:"assets/d3390cb7185fb545079f2e57af84ebb2.mp4", text:"Play this whenever you miss me." }
+      { poster:"assets/7f19c401950f33c52930e50299d1cbda.jpg", title:"Fresh Out of the Shower", chatLine:"I almost kept that little shower clip to myself. What would you have said from the other side of the door?", video:"assets/99522ff7d6477aa0c8c06889a48a9a8a.mp4", text:"Fresh out of the shower. Don’t tell anyone you saw this." },
+      { poster:"assets/e9037186bb26929ea618f6235c4935ad.jpg", title:"Lazy Morning", chatLine:"Did you see the cat steal your spot? I think we could persuade him to share.", video:"assets/688c20629b8a95c3bb3e38ef3e885e75.mp4", text:"Lazy morning. The cat got here first, but the spot next to me is yours." },
+      { poster:"assets/f9bfc272d73d7571e8c160a4d23516ec.jpg", title:"Whenever You Miss Me", chatLine:"I recorded that clip so you could hear from me on a quiet day. What should I say in the next one?", video:"assets/d3390cb7185fb545079f2e57af84ebb2.mp4", text:"Play this whenever you miss me." }
     ]
   }
 };
@@ -2369,8 +2383,8 @@ function gBuildPool(){
     if (ex && ex.sr) ex.sr.forEach((x, i) => gPool.push({ id:`${c.id}-sr${i}`, cid:c.id, rar:"SR", text:x.text, src:x.src }));
     else c.replies.slice(0, 2).forEach((t, i) => gPool.push({ id:`${c.id}-sr${i}`, cid:c.id, rar:"SR", text:t, src:pics[(i + 2) % pics.length] }));
     if (ex){
-      ex.ssr.forEach((x, i) => gPool.push({ id:`${c.id}-ssr${i}`, cid:c.id, rar:"SSR", src:x.src, text:x.text }));
-      ex.live.forEach((x, i) => gPool.push({ id:`${c.id}-live${i}`, cid:c.id, rar:"SSR", live:true, src:x.poster, video:x.video, text:x.text }));
+      ex.ssr.forEach((x, i) => gPool.push({ id:`${c.id}-ssr${i}`, cid:c.id, rar:"SSR", ...x }));
+      ex.live.forEach((x, i) => gPool.push({ id:`${c.id}-live${i}`, cid:c.id, rar:"SSR", ...x, live:true, src:x.poster }));
     } else {
       photoPool(c).forEach((src, i) => gPool.push({ id:`${c.id}-ssr${i}`, cid:c.id, rar:"SSR", src, text:i === 0 ? c.tagline : SSR_LINES[i % SSR_LINES.length] }));
       if (c.video) gPool.push({ id:`${c.id}-live`, cid:c.id, rar:"SSR", live:true, src:c.poster || pics[0], video:c.video, text:"Play this whenever you miss me." });
@@ -2406,7 +2420,10 @@ function gDraw(n){
 /* an SSR makes him bring it up in chat if you've matched */
 function gSsrHook(card){
   const m = matches.find(x => x.id === card.cid); if (!m) return;
-  const c = byId(card.cid), msg = { from:"them", type:"text", text:"So… you found that photo? I was hoping it would end up with you.", t:Date.now() };
+  const c = byId(card.cid);
+  const title = card.title || "Our moment";
+  const msg = { from:"them", type:"text", momentId:card.id, momentTitle:title,
+    text:card.chatLine || `You found “${title}”! ${card.text}`, t:Date.now() };
   m.msgs.push(msg);
   if (activeThread === c.id) renderMsgs(m, false); else { m.unread = (m.unread || 0) + 1; syncChatBadge(); }
   notify({ kind:"message", cid:c.id, title:firstName(c), body:msg.text, go:"thread" });
@@ -2425,7 +2442,7 @@ function gFace(card, size){
     : "") : "";
   const liveTag = card.live ? `<span class="gf-live"><i></i>LIVE</span>` : "";
   return `<div class="gf ${rar}${card.live ? " gf-is-live" : ""}" style="background-image:url('${card.src}')">${live}${card.rar === "SSR" ? `<i class="gf-holo" aria-hidden="true"></i>` : ""}
-    <div class="gf-cap">${liveTag}${voice}${big ? `<p class="gf-q">“${esc(card.text)}”</p>` : ""}<span class="gf-n">— ${first}</span></div></div>`;
+    <div class="gf-cap">${liveTag}${voice}${big ? `<p class="gf-q">“${esc(card.text)}”</p>` : ""}<span class="gf-n">${card.title ? esc(card.title) + " · " : "— "}${first}</span></div></div>`;
 }
 function gCard(card, size, flipped, tag = true){
   const t = !tag ? "" : card.dup ? `<span class="gc-tag dup">+${G_HEART_DUP[card.rar]} ♥</span>` : `<span class="gc-tag">New</span>`;
@@ -2459,11 +2476,14 @@ function gSpeak(id){
 }
 function gReveal(cards){
   const box = $("gxIn"), one = cards.length === 1;
+  const messageCard = cards.find(card => card.rar === "SSR" && matches.some(m => m.id === card.cid));
+  const origin = $("s-album").classList.contains("on") ? "album" : $("s-touch").classList.contains("on") ? "touch" : "gacha";
   box.style.position = "relative";
   box.innerHTML = `<div class="gx-h">${one ? "Tap the card" : `${cards.length} cards · tap to reveal`}</div>
     ${one ? gCard(cards[0], "big", false) + `<div class="gx-tip">Tap the card again to see the full photo</div>` : `<div class="gx-grid">${cards.map(c => gCard(c, "small", false)).join("")}</div>`}
-    <div class="gx-acts">${one ? "" : `<button class="btn line" id="gxAll">Reveal all</button>`}<button class="btn wide premium" id="gxDone">Done</button></div>`;
-  $("gx").hidden = false;
+    <div class="gx-acts">${one ? "" : `<button class="btn line" id="gxAll">Reveal all</button>`}<button class="btn wide premium" id="gxCollection">View collection</button><button class="btn line" id="gxDone">Done</button></div>
+    ${messageCard ? `<button class="gx-message" id="gxMessage">Read ${esc(firstName(byId(messageCard.cid)))}’s message</button>` : ""}`;
+  if (!$("gx").open) $("gx").showModal();
   box.querySelectorAll(".gc.ssr").forEach(e => e.classList.add("hint"));
   const cardEls = [...box.querySelectorAll(".gc")];
   cardEls.forEach(el => {
@@ -2472,20 +2492,36 @@ function gReveal(cards){
     el.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); act(); } };
   });
   const G_KIND = { R:"Sweet line", SR:"Voice note", SSR:"Private photo" };
-  if (one) setTimeout(() => { if (!cardEls[0]) return; gFlip(cardEls[0]); box.querySelector(".gx-h").textContent = `${cards[0].rar} · ${cards[0].live ? "Live video" : G_KIND[cards[0].rar]}`; }, reduce ? 0 : 700);
+  if (one) setTimeout(() => { if (!$("gx").open || !cardEls[0].isConnected) return; gFlip(cardEls[0]); box.querySelector(".gx-h").textContent = `${cards[0].rar} · ${cards[0].live ? "Live video" : G_KIND[cards[0].rar]}`; }, reduce ? 0 : 700);
   if ($("gxAll")) $("gxAll").onclick = () => cardEls.forEach((el, k) => setTimeout(() => gFlip(el), reduce ? 0 : k * 140));
+  $("gxCollection").onclick = () => {
+    gClose();
+    if (origin !== "album") openAlbum(origin);
+    const collected = $("aGrid").querySelector(`[data-id="${cards[0].id}"]`);
+    collected?.focus();
+  };
+  if (messageCard) $("gxMessage").onclick = () => {
+    gClose();
+    openThread(messageCard.cid);
+    const links = $("msgs").querySelectorAll(`[data-moment="${messageCard.id}"]`);
+    links[links.length - 1]?.scrollIntoView({block:"center"});
+  };
   $("gxDone").onclick = gClose;
 }
 function gZoom(card, fromResults){
   const box = $("gxIn");
   box.innerHTML = `<div class="gx-h">${card.rar} · ${esc(byId(card.cid).name)}</div>${gCard(card, "big", true, fromResults)}<div class="gx-tip">Tap the card to see the full photo</div>
     <div class="gx-acts">${fromResults ? `<button class="btn line" id="gxBack">Back to results</button>` : ""}<button class="btn wide premium" id="gxDone">Close</button></div>`;
-  $("gx").hidden = false;
+  if (!$("gx").open) $("gx").showModal();
   box.querySelector(".gc").onclick = e => { const sb = e.target.closest(".gf-snd"); if (sb) return gSound(sb); const p = e.target.closest(".gf-play"); if (p) return gSpeak(p.dataset.id); e.currentTarget.classList.toggle("clean"); };
   if ($("gxBack")) $("gxBack").onclick = () => { gReveal(gLast); $("gxIn").querySelectorAll(".gc").forEach(el => el.classList.add("flip")); };
   $("gxDone").onclick = gClose;
 }
-function gClose(){ $("gx").hidden = true; $("gxIn").querySelectorAll("video").forEach(v => v.pause()); if (window.speechSynthesis) speechSynthesis.cancel(); renderGacha(); if ($("s-album").classList.contains("on")) renderAlbum(); }
+function gClose(){ $("gx").close(); }
+$("gx").addEventListener("close", () => {
+  $("gxIn").querySelectorAll("video").forEach(v => v.pause());
+  if (window.speechSynthesis) speechSynthesis.cancel();
+});
 function gCollected(){ return Object.keys(gOwned).length; }
 function renderGacha(){
   const total = gBuildPool().length;
@@ -2512,7 +2548,12 @@ function renderAlbum(){
     ? `<div class="a-card">${gCard({ ...x, dup:false }, "small", true, false)}</div>`
     : `<button class="a-lock${gHearts >= G_HEART_COST[x.rar] ? " can" : ""}" data-id="${x.id}" aria-label="Locked ${x.rar} card, exchange for ${G_HEART_COST[x.rar]} heart points"><span class="gr-badge ${x.rar.toLowerCase()}">${x.rar}</span>?<span class="a-cost">♥ ${G_HEART_COST[x.rar].toLocaleString("en-US")}</span></button>`).join("");
   $("aGrid").querySelectorAll(".a-lock").forEach(el => el.onclick = () => gExchange(pool.find(x => x.id === el.dataset.id)));
-  $("aGrid").querySelectorAll(".a-card .gc").forEach(el => el.onclick = () => gZoom({ ...pool.find(x => x.id === el.dataset.id), dup:false }, false));
+  $("aGrid").querySelectorAll(".a-card .gc").forEach(el => {
+    el.onclick = () => gZoom(pool.find(card => card.id === el.dataset.id), false);
+    el.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " "){ event.preventDefault(); el.click(); }
+    };
+  });
 }
 function gExchange(card){
   const cost = G_HEART_COST[card.rar];
@@ -2524,12 +2565,19 @@ function gExchange(card){
   gReveal(gLast);
   toast(`Exchanged ♥ ${cost.toLocaleString("en-US")} for a ${card.rar} card.`);
 }
-function openGacha(from){ gBackTo = from; renderGacha(); show("gacha"); }
+let momentsChat = null;
+function openGacha(from){
+  momentsChat = from === "thread" ? activeThread : null;
+  gBackTo = from;
+  $("gBack").setAttribute("aria-label", momentsChat ? "Back to chat with " + firstName(byId(momentsChat)) : "Back to Play");
+  renderGacha();
+  show("gacha");
+}
 function openAlbum(from){ aBackTo = from; renderAlbum(); show("album"); }
 $("gDraw1").onclick = () => gDraw(1);
 $("gDraw10").onclick = () => gDraw(10);
-$("gBack").onclick = () => show(gBackTo);
-$("aBack").onclick = () => aBackTo === "gacha" ? openGacha(gBackTo) : show(aBackTo);
+$("gBack").onclick = () => momentsChat ? openThread(momentsChat) : show(gBackTo);
+$("aBack").onclick = () => { if (aBackTo === "gacha") renderGacha(); show(aBackTo); };
 $("gAlbumLink").onclick = () => openAlbum("gacha");
 $("gOdds").onclick = () => { const r = $("gRules"), open = r.hidden; r.hidden = !open; $("gOdds").setAttribute("aria-expanded", open); };
 renderGacha();
@@ -2808,12 +2856,15 @@ function syncModeSw(tab){ document.querySelectorAll(".mode-sw button").forEach(b
 
 function show(tab){
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + tab));
-  const navTab = tab === "discover" ? "meet" : tab === "touch" ? "play" : tab === "gacha" ? gBackTo : tab === "album" ? (aBackTo === "gacha" ? gBackTo : aBackTo) : tab === "settings" ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
+  const navTab = tab === "discover" ? "meet" : ["touch","gacha","album"].includes(tab) ? "play" : tab === "settings" ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
   $("app").classList.toggle("immersive", tab === "thread" || tab === "profile" || tab === "touch");
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === navTab));
   if (tab !== "thread" && tab !== "profile" && activeThread){
     const left = matches.find(x => x.id === activeThread);
-    if (left) left.nextPush = Date.now() + PUSH_FIRST;
+    if (left){
+      left.nextPush = Date.now() + PUSH_FIRST;
+      left.draft = $("msgIn").value;
+    }
     activeThread = null;
   }
   if (tab === "chats") renderChats();
