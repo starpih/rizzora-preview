@@ -849,7 +849,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .nt-empty{padding:40px 10px;text-align:center;font-size:14px;color:var(--muted)}
 
 /* Match */
-.modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(22,20,40,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;text-align:center}
+.modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:28px;color:#fff;text-align:center}
 .modal.on{display:flex}
 .m-box{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .m-ava{position:relative;width:132px;height:132px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px var(--amber),0 0 50px rgba(234,78,184,.55)}
@@ -896,7 +896,8 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .card .extra[hidden]{display:none}
 .card .act.like:active svg{transform:scale(1.16)}
 .card.gone .stamp.like{color:white;background:var(--meet-affection)}
-#meetLogin,.modal{width:min(380px,calc(100% - 32px));max-height:90%;inset:0;margin:auto;border:0;border-radius:24px;background:var(--bg);color:var(--text);padding:24px}
+#meetLogin,.modal{width:min(380px,calc(100% - 32px));max-height:90%;inset:0;margin:auto;border:0;border-radius:24px;padding:24px}
+#meetLogin{background:var(--bg);color:var(--text)}
 #meetLogin::backdrop,.modal::backdrop{background:rgba(18,12,27,.65);backdrop-filter:blur(6px)}
 #meetLogin form{display:grid;gap:10px;text-align:center}
 #meetLogin .ghost{color:var(--text);border-color:var(--line)}
@@ -908,7 +909,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 @keyframes meetHearts{from{opacity:1;transform:translate(0,0) scale(.7)}to{opacity:0;transform:translate(var(--drift),-72px) scale(1.2)}}
 #meetLogin h2,#meetLogin p{margin:0}
 #meetLogin p{color:var(--muted);margin-bottom:8px}
-.modal[open]{display:flex;color:white;background:#211a2a}
+.modal[open]{display:flex;background:transparent}
 @media(max-height:580px){
   .card{--choice-size:44px;--choice-bottom:12px}
   .card .info{bottom:calc(var(--choice-size) + var(--choice-bottom) + 16px);max-height:calc(100% - 110px)}
