@@ -899,9 +899,63 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #meetLogin p{color:var(--muted);margin-bottom:8px}
 .modal[open]{display:flex;color:white;background:#211a2a}
 @media(max-height:580px){.card .info{bottom:62px;max-height:calc(100% - 96px);overflow-y:auto}.card .act.like,.card .act.pass{width:42px;height:42px}.card .actions{bottom:8px}}
+
+/* Chris's Android conversation */
+#s-thread.chris-chat {
+  --bg:inherit; --surface:inherit; --text:inherit; --muted:inherit; --line:inherit;
+  --chat-in:color-mix(in srgb,var(--surface) 70%,transparent);
+  --chat-out:color-mix(in srgb,var(--meet-primary) 70%,transparent);
+  color-scheme:inherit; background:var(--bg);
+}
+:root[data-theme="light"] #s-thread.chris-chat{--chat-out:rgb(84 29 173 / 70%)}
+#s-thread.chris-chat .th-bg{inset:0 0 auto;height:min(125vw,64%);filter:none;background-position:50% 35%;mask-image:linear-gradient(#000 54%,transparent)}
+#s-thread.chris-chat .th-bg::after{display:none}
+#s-thread.chris-chat .th-head,#s-thread.chris-chat .composer{position:absolute;left:0;right:0;z-index:3;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#s-thread.chris-chat .th-head{top:0;height:64px;padding:6px 10px;gap:7px;background:color-mix(in srgb,var(--bg) 90%,transparent)}
+#s-thread.chris-chat .th-head .back{width:36px;color:var(--text)}
+#s-thread.chris-chat .th-head .ava{position:relative;width:44px;height:44px;flex:none;background:none;box-shadow:none}
+.chris-chat .th-ava img{position:absolute;inset:3px;width:38px;height:38px;border-radius:50%}
+.stamina-ring{position:absolute;inset:0;width:100%;transform:rotate(-90deg);fill:none;stroke:url(#ringGradient);stroke-width:2}
+.chris-chat .th-who b{font:500 17px Georgia,serif}
+.chris-chat .th-who small{color:#328756;font-size:11px}
+:root[data-theme="dark"] .chris-chat .th-who small{color:#83e6aa}
+.chat-tools{display:flex}
+.chat-tools button{background:transparent;color:var(--muted);border:0;border-radius:10px;width:clamp(30px,9vw,40px);height:42px;padding:6px}
+.chat-tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chat-tools [data-tool=game]{color:var(--text);background:color-mix(in srgb,var(--meet-primary) 18%,transparent)}
+#s-thread.chris-chat .msgs{position:absolute;inset:max(78px,27%) 0 0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(46px,13vw,68px) 16px 88px;mask-image:linear-gradient(transparent,#000 clamp(38px,11vw,56px));scrollbar-width:none}
+.chris-chat .msgs>*{flex:none}
+#s-thread.chris-chat .mrow{margin-bottom:12px}
+.chris-chat .sender{margin-bottom:4px;color:var(--text);font-size:11px;font-weight:650}
+.chris-chat .m-col{max-width:86%}
+.chris-chat .chat-glass{display:grid;gap:4px;max-width:100%;padding:9px 12px;border-radius:16px 16px 16px 5px;background:var(--chat-in);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.chris-chat .me .chat-glass{color:white;background:var(--chat-out);border-radius:16px 16px 5px 16px}
+#s-thread.chris-chat .chat-glass :is(.bub,.voice){color:inherit;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+#s-thread.chris-chat .chat-glass time{justify-self:end;color:inherit;opacity:.78;font-size:10px}
+.chris-chat .mimg{width:min(185px,50vw);aspect-ratio:16/10;border-radius:10px}
+.chris-chat .voice{min-width:0;max-width:100%}
+.chris-chat .wave{min-width:38px;gap:1px}
+.chris-chat .v-dur{font-size:11px;white-space:nowrap}
+#s-thread.chris-chat .v-txt{color:inherit}
+.chris-chat .reply-options{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.chris-chat .reply-options span{flex-basis:100%;font-size:12px}
+.reply-option{border-radius:99px;border:1px solid var(--line);background:var(--chat-in);color:var(--text);padding:6px 10px;font-size:12px}
+#s-thread.chris-chat .composer{bottom:0;background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+#s-thread.chris-chat .composer input{min-width:0;background:color-mix(in srgb,var(--surface) 42%,transparent);border:1px solid var(--line);color:var(--text)}
+#s-thread.chris-chat .composer input:focus{outline:0;border-color:var(--meet-primary)}
+#s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
+.chris-chat .send{background:var(--meet-primary);color:white}
 </style>
 </head>
 <body>
+<template id="chrisTools">
+        <div class="chat-tools" role="group" aria-label="Chat actions">
+          <button type="button" data-tool="video" aria-label="Video call" title="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="m15.5 10 5.5-3v10l-5.5-3"/></svg></button>
+          <button type="button" data-tool="voice" aria-label="Voice call" title="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.3c1.1-.4 2.3-.1 2.8 1l1.4 3.1c.3.7.1 1.5-.5 2l-1.4 1c1.5 3 3 4.5 6 6l1-1.4c.5-.6 1.3-.8 2-.5l3.1 1.4c1.1.5 1.4 1.7 1 2.8-.5 1.5-1.6 2.6-3.3 2.6-6.4-.4-14.2-8.2-14.6-14.6 0-1.7 1-2.8 2.5-3.4Z"/></svg></button>
+          <button type="button" data-tool="game" aria-label="Open games" title="Open games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h8c2.1 0 3.7 1.2 4.2 3.2l1.2 5.8c.6 3.4-2 4.4-4.1 2.4l-2.8-2.4h-5l-2.8 2.4c-2.1 2-4.7 1-4.1-2.4l1.2-5.8C4.3 7.7 5.9 6.5 8 6.5Z"/><path d="M7.8 9.1v4m-2-2h4M16 10h.1m2 2h.1"/></svg></button>
+          <button type="button" data-tool="drama" aria-label="Short drama" title="Short drama"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M7 4 4 9m9-5-3 5m9-5-3 5m-5 3 3 2-3 2Z"/></svg></button>
+        </div>
+</template>
 <div class="app" id="app">
   <header class="top">
     <div class="brand" role="img" aria-label="Awww">Awww</div>
@@ -1174,7 +1228,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 
 <script>
 const CHARACTERS = [
-  { id:"chris", name:"Chris Jones", age:22, avatar:"assets/4ed4514fbbcdb1d43656123dfc825619.jpg",
+  { id:"chris", name:"Chris Jones", age:22, chatBg:"assets/chat-chris-closeup.webp", avatar:"assets/4ed4514fbbcdb1d43656123dfc825619.jpg",
     video:"assets/d3390cb7185fb545079f2e57af84ebb2.mp4", poster:"assets/f9bfc272d73d7571e8c160a4d23516ec.jpg",
     photos:[null,"assets/3a6ac80d403ff64c30dda9c876a0f4a8.jpg","assets/95df1a102463d6ad47acd1cad97a249d.jpg","assets/d479d6c533daa1824431c4300bd5e772.jpg"],
     height:"187 cm", zodiac:"Capricorn", mbti:"ENFJ", nation:"Italian-American", origin:"AI startup founder",
@@ -1683,9 +1737,12 @@ function msgHTML(m, i, arr, c){
   let body;
   if (m.type === "image") body = `<button class="mimg" data-i="${i}" aria-label="Open photo"><img src="${m.src}" alt="Photo from ${esc(firstName(c))}"></button>`;
   else if (m.type === "voice") body = `<div class="voice ${mine ? "me" : "them"}" data-i="${i}">
-      <div class="v-main"><button class="v-play" aria-label="Play voice message">${ICON.play}</button><span class="wave" aria-hidden="true">${waveHTML((m.text || "") + i)}</span><span class="v-dur">${fmtDur(m.dur)}</span></div>
+      <div class="v-main"><button class="v-play" aria-label="Play voice message">${ICON.play}</button><span class="wave" aria-hidden="true">${waveHTML((m.text || "") + i)}</span><span class="v-dur">${c.id === "chris" ? `<span class="elapsed">0:00</span> / ` : ""}${fmtDur(m.dur)}</span></div>
       ${m.text ? `<button class="v-show" aria-expanded="${!!m.shown}">${m.shown ? "Hide text" : "Show text"}</button><p class="v-txt"${m.shown ? "" : " hidden"}>${esc(m.text)}</p>` : ""}</div>`;
   else body = `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}</div>`;
+  if (c.id === "chris"){
+    return `<div class="mrow ${mine ? "me" : "them"}"><div class="m-col"><small class="sender">${mine ? "You" : esc(firstName(c))}</small><div class="chat-glass">${body}<time>${fmtTime(m.t)}</time></div></div></div>`;
+  }
   return `<div class="mrow ${mine ? "me" : "them"}${cont ? " cont" : ""}">
     ${mine ? "" : `<div class="msg-ava">${cont ? "" : faceHTML(c)}</div>`}
     <div class="m-col">${body}${cont ? "" : `<time>${fmtTime(m.t)}</time>`}</div></div>`;
@@ -1696,14 +1753,18 @@ function openThread(id){
   activeThread = id;
   const c = byId(id), m = matches.find(x => x.id === id), first = firstName(c);
   m.unread = 0; m.nextPush = Infinity; syncChatBadge();
+  const androidChat = id === "chris";
+  $("s-thread").classList.toggle("chris-chat", androidChat);
+  const capacity = buckets.reduce((sum, bucket) => sum + bucket.total, 0);
+  const remaining = capacity ? Math.min(100, 100 * stamina / capacity) : 0;
   const bg = c.chatBg || photoPool(c)[0] || c.avatar;
   $("thread").innerHTML = `
     <div class="th-bg" style="background-image:url('${bg}')" aria-hidden="true"></div>
     <div class="th-head"><button class="back" id="back" aria-label="Back to chats"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}</button>
+      <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}${androidChat ? `<svg class="stamina-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="ringGradient"><stop stop-color="var(--meet-primary)"/><stop offset="1" stop-color="#c5a3ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="${remaining} 100"/></svg>` : ""}</button>
       <div class="th-who"><b>${esc(first)}</b><small><span class="live"></span>Online</small></div>
-      <button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
-      <button class="th-btn" id="thMore" aria-label="More options"><svg class="i f" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+      ${androidChat ? $("chrisTools").innerHTML : `<button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
+      <button class="th-btn" id="thMore" aria-label="More options"><svg class="i f" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}</div>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
       <button type="button" class="c-mic" id="micBtn" aria-label="Record a voice message">${ICON.mic}</button>
@@ -1712,8 +1773,19 @@ function openThread(id){
       <button class="send" aria-label="Send">${ICON.send}</button></form>`;
   $("back").onclick = () => show("chats");
   $("thAva").onclick = () => openProfile(id);
-  $("thCrown").onclick = () => show("plans");
-  $("thMore").onclick = () => toast("More options aren’t included in this demo.");
+  if (androidChat){
+    $("thAva").title = `View Chris’s profile · ${Math.round(remaining)}% stamina`;
+    $("thread").querySelector(".chat-tools").onclick = event => {
+      const button = event.target.closest("[data-tool]");
+      if (!button) return;
+      if (button.dataset.tool === "game") show("play");
+      else toast("Coming soon");
+    };
+    $("msgIn").placeholder = "Say something…";
+  } else {
+    $("thCrown").onclick = () => show("plans");
+    $("thMore").onclick = () => toast("More options aren’t included in this demo.");
+  }
   const sendRec = () => {
     const d = (Date.now() - rec.start) / 1000; stopRec();
     const text = MY_VOICE_LINES[(m.v = (m.v || 0) + 1) % MY_VOICE_LINES.length];
@@ -1730,6 +1802,12 @@ function openThread(id){
   };
   const box = $("msgs");
   box.onclick = e => {
+    const suggestion = e.target.closest(".reply-option");
+    if (suggestion){
+      $("msgIn").value = suggestion.textContent;
+      $("msgIn").focus();
+      return;
+    }
     const img = e.target.closest(".mimg");
     if (img) return openLightbox(m.msgs[+img.dataset.i].src);
     const v = e.target.closest(".voice"); if (!v) return;
@@ -1745,8 +1823,8 @@ function openThread(id){
     }
     if (e.target.closest(".v-play")) playVoice(v, m.msgs[+v.dataset.i]);
   };
-  renderMsgs(m, false);
   show("thread");
+  renderMsgs(m, false);
 }
 function reply(c, m, said, viaVoice = false){
   const s = said.toLowerCase(), pool = photoPool(c);
@@ -1769,14 +1847,19 @@ function reply(c, m, said, viaVoice = false){
 function renderMsgs(m, typing){
   const box = $("msgs"); if (!box) return;
   const c = byId(m.id);
+  const suggestions = c.id === "chris"
+    ? '<div class="reply-options"><span>you can say:</span><button class="reply-option">Where did you catch that sunset?</button><button class="reply-option">Share another photo</button></div>'
+    : "";
+  const followLatest = typing || !box.children.length || box.scrollHeight - box.clientHeight - box.scrollTop < 5;
+  const previousTop = box.scrollTop;
   box.innerHTML = m.msgs.map((x, i, a) => {
       const gap = i === 0 ? `<div class="day"><span>Today</span></div>`
         : x.t - a[i - 1].t > 30 * 60e3 ? `<div class="day"><span>${fmtTime(x.t)}</span></div>` : "";
       return gap + msgHTML(x, i, a, c);
     }).join("") +
     (typing ? `<div class="mrow them"><div class="msg-ava">${faceHTML(c)}</div><div class="m-col"><div class="bub them typing-dots" aria-label="${esc(firstName(c))} is typing"><i></i><i></i><i></i></div></div></div>` : "");
-  box.scrollTop = box.scrollHeight;
-  box.querySelectorAll(".mimg img").forEach(im => im.addEventListener("load", () => { box.scrollTop = box.scrollHeight; }, { once:true }));
+  box.insertAdjacentHTML("beforeend", suggestions);
+  box.scrollTop = followLatest ? box.scrollHeight : previousTop;
 }
 
 /* voice playback: reads the message aloud with the browser's speech engine where available */
@@ -1786,7 +1869,7 @@ function stopVoice(){
   cancelAnimationFrame(playing.raf);
   if (window.speechSynthesis) speechSynthesis.cancel();
   const el = playing.el;
-  if (el.isConnected){ el.classList.remove("on"); el.querySelector(".v-play").innerHTML = ICON.play; el.querySelectorAll(".wave i").forEach(b => b.classList.remove("lit")); el.querySelector(".v-dur").textContent = fmtDur(playing.msg.dur); }
+  if (el.isConnected){ el.classList.remove("on"); el.querySelector(".v-play").innerHTML = ICON.play; el.querySelectorAll(".wave i").forEach(b => b.classList.remove("lit")); setVoiceTime(el, 0, playing.msg.dur); }
   playing = null;
 }
 /* demo only: the recorder is simulated, so the user's voice notes get a sample transcript */
@@ -1815,6 +1898,13 @@ function voiceUtter(text, cid, mine){
   u.pitch = mine ? 1.1 : prof.pitch; u.rate = mine ? 1 : prof.rate;
   return u;
 }
+function setVoiceTime(el, progress, duration){
+  const elapsed = el.querySelector(".elapsed");
+  if (elapsed) {
+    const seconds = Math.floor(duration * progress);
+    elapsed.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  } else el.querySelector(".v-dur").textContent = fmtDur(duration * (1-progress));
+}
 function playVoice(el, msg){
   const same = playing && playing.el === el;
   stopVoice(); if (same) return;
@@ -1833,7 +1923,7 @@ function playVoice(el, msg){
     if (!playing || playing.el !== el) return;
     const p = Math.min(1, (now - start) / total);
     bars.forEach((b, k) => b.classList.toggle("lit", k / bars.length < p));
-    el.querySelector(".v-dur").textContent = fmtDur(Math.max(1, msg.dur * (1 - p)));
+    setVoiceTime(el, p, msg.dur);
     if (p >= 1 && !(window.speechSynthesis && msg.text && speechSynthesis.speaking)) return stopVoice();
     playing.raf = requestAnimationFrame(step);
   };
@@ -2104,7 +2194,26 @@ const PR_ICO = {
   heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
   smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>'
 };
-function openProfile(id){
+let profileReading = null;
+function returnFromProfile(){
+  const reading = profileReading;
+  if (!reading) return;
+  profileReading = null;
+  show("thread");
+  const box = $("msgs");
+  box.scrollTop = reading.atBottom ? box.scrollHeight : reading.top;
+  $("thAva").focus({preventScroll:true});
+}
+window.addEventListener("popstate", event => {
+  if (profileReading) returnFromProfile();
+  else if (activeThread && event.state?.companionProfile === activeThread && $("s-thread").classList.contains("on")){
+    openProfile(activeThread, false);
+  }
+});
+function openProfile(id, push = true){
+  const box = $("msgs");
+  profileReading = {top:box.scrollTop, atBottom:box.scrollHeight - box.scrollTop - box.clientHeight < 5};
+  if (push) history.pushState({companionProfile:id}, "");
   const c = byId(id), first = firstName(c), hero = photoPool(c)[0] || c.avatar;
   const item = (ico, label, value, full) => value ? `<div class="pr-item${full ? " full" : ""}"><span class="pr-ico"><svg class="i" viewBox="0 0 24 24">${PR_ICO[ico]}</svg></span><div class="pr-v"><span>${label}</span>${value}</div></div>` : "";
   const chips = list => `<div class="pr-chips">${list.map(t => `<span class="pr-chip">${esc(t)}</span>`).join("")}</div>`;
@@ -2126,9 +2235,10 @@ function openProfile(id){
       </div>
     </div>
     <div class="pr-cta"><button class="pr-chat" id="prChat"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Chat with ${esc(first)}</button></div>`;
-  $("prBack").onclick = $("prChat").onclick = () => openThread(id);
+  $("prBack").onclick = $("prChat").onclick = () => history.back();
   $("s-profile").scrollTop = 0;
   show("profile");
+  $("prBack").focus({preventScroll:true});
 }
 
 /* ---------- Unread badge & proactive pushes ---------- */
