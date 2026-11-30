@@ -100,7 +100,7 @@
 #s-meet .stage { margin-bottom:calc(var(--nav-clearance) + 8px) }
 
 .btn, .pr-chat, .reply-option, .chip { border-radius:999px }
-.btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, .chris-chat .send {
+.btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, #s-thread .send {
   background:var(--button-fill); color:var(--on-action); border-color:transparent;
 }
 .card .act.like { background:var(--meet-affection); color:var(--on-action) }
@@ -120,7 +120,7 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 }
 #s-shop .memb .m-prem { color:inherit }
 #s-shop .memb:has(.m-prem) .btn { background:transparent; border:1px solid var(--line); color:inherit }
-#s-thread.chris-chat .voice.them .wave, #s-thread.chris-chat .voice.them .v-play { color:var(--voice-ink) }
+#s-thread .voice.them .wave, #s-thread .voice.them .v-play { color:var(--voice-ink) }
 @media(max-width:350px),(max-height:600px) {
   :root { --nav-height:58px; --nav-bottom:8px }
   .tabs { --nav-pad:6px; left:3%; right:3% }
@@ -158,12 +158,6 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 .plan.on, .pk.on { box-shadow:inset 0 0 0 2px var(--action-primary),0 5px 16px var(--glass-shadow) }
 .chip, .pr-chip, .pr-ico, .sky, .reply-option { border:0 }
 .chip.on { color:var(--on-action); background:var(--action-primary) }
-#s-thread.chris-chat .th-head { height:76px; padding-inline:14px; border-bottom:0 }
-#s-thread.chris-chat .composer { border-top:0 }
-@media(max-width:350px),(max-height:600px) {
-  #s-thread.chris-chat .th-head { height:68px; padding-inline:8px }
-}
-
 /* Discover keeps its toolbar in place while the character directory scrolls. */
 #s-discover { overflow:hidden }
 .discover-tools { display:flex; align-items:center; justify-content:space-between; flex:none; padding:0 5.34%; min-height:42px }

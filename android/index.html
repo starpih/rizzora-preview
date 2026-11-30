@@ -916,53 +916,63 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   .card .actions .i{width:22px;height:22px}
 }
 
-/* Chris's Android conversation */
-#s-thread.chris-chat {
+/* Android conversation */
+#s-thread {
   --bg:inherit; --surface:inherit; --text:inherit; --muted:inherit; --line:inherit;
   --chat-in:color-mix(in srgb,var(--surface) 70%,transparent);
   --chat-out:color-mix(in srgb,var(--meet-primary) 70%,transparent);
+  --chat-header-height:76px;
+  --chat-composer-height:64px;
   color-scheme:inherit; background:var(--bg);
 }
-:root[data-theme="light"] #s-thread.chris-chat{--chat-out:rgb(84 29 173 / 70%)}
-#s-thread.chris-chat .th-bg{inset:0 0 auto;height:min(125vw,64%);filter:none;background-position:50% 35%;mask-image:linear-gradient(#000 54%,transparent)}
-#s-thread.chris-chat .th-bg::after{display:none}
-#s-thread.chris-chat .th-head,#s-thread.chris-chat .composer{position:absolute;left:0;right:0;z-index:3;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
-#s-thread.chris-chat .th-head{top:0;height:64px;padding:6px 10px;gap:7px;background:color-mix(in srgb,var(--bg) 90%,transparent)}
-#s-thread.chris-chat .th-head .back{width:36px;color:var(--text)}
-#s-thread.chris-chat .th-head .ava{position:relative;width:44px;height:44px;flex:none;background:none;box-shadow:none}
-.chris-chat .th-ava img{position:absolute;inset:3px;width:38px;height:38px;border-radius:50%}
+:root[data-theme="light"] #s-thread{--chat-out:rgb(84 29 173 / 70%)}
+#s-thread .th-bg{inset:-10px;opacity:.3;filter:blur(6px);background-position:50% 35%}
+#s-thread .th-bg::after{display:none}
+#s-thread .th-head,#s-thread .composer{position:absolute;left:0;right:0;z-index:3}
+#s-thread .th-head{top:0;height:var(--chat-header-height);padding:6px 14px;gap:7px;border-bottom:0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#s-thread .th-head .back{width:36px;color:var(--text)}
+#s-thread .th-head .ava{position:relative;width:44px;height:44px;flex:none;background:none;box-shadow:none}
+#s-thread .th-ava img{position:absolute;inset:3px;width:38px;height:38px;border-radius:50%}
 .stamina-ring{position:absolute;inset:0;width:100%;transform:rotate(-90deg);fill:none;stroke:url(#ringGradient);stroke-width:2}
-.chris-chat .th-who b{font:500 17px Georgia,serif}
-.chris-chat .th-who small{color:#328756;font-size:11px}
-:root[data-theme="dark"] .chris-chat .th-who small{color:#83e6aa}
+#s-thread .th-who b{font:500 17px Georgia,serif}
+#s-thread .th-who small{color:#328756;font-size:11px}
+:root[data-theme="dark"] #s-thread .th-who small{color:#83e6aa}
 .chat-tools{display:flex}
 .chat-tools button{background:transparent;color:var(--muted);border:0;border-radius:10px;width:clamp(30px,9vw,40px);height:42px;padding:6px}
 .chat-tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .chat-tools [data-tool=game]{color:var(--text);background:color-mix(in srgb,var(--meet-primary) 18%,transparent)}
-#s-thread.chris-chat .msgs{position:absolute;inset:max(78px,27%) 0 0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(46px,13vw,68px) 16px 88px;mask-image:linear-gradient(transparent,#000 clamp(38px,11vw,56px));scrollbar-width:none}
-.chris-chat .msgs>*{flex:none}
-#s-thread.chris-chat .mrow{margin-bottom:12px}
-.chris-chat .sender{margin-bottom:4px;color:var(--text);font-size:11px;font-weight:650}
-.chris-chat .m-col{max-width:86%}
-.chris-chat .chat-glass{display:grid;gap:4px;max-width:100%;padding:9px 12px;border-radius:16px 16px 16px 5px;background:var(--chat-in);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
-.chris-chat .me .chat-glass{color:white;background:var(--chat-out);border-radius:16px 16px 5px 16px}
-#s-thread.chris-chat .chat-glass :is(.bub,.voice){color:inherit;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
-#s-thread.chris-chat .chat-glass time{justify-self:end;color:inherit;opacity:.78;font-size:10px}
-.chris-chat .mimg{width:min(185px,50vw);aspect-ratio:16/10;border-radius:10px}
-.chris-chat .voice{min-width:0;max-width:100%}
-.chris-chat .wave{min-width:38px;gap:1px}
-.chris-chat .v-dur{font-size:11px;white-space:nowrap}
-#s-thread.chris-chat .v-txt{color:inherit}
-.chris-chat .reply-options{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
-.chris-chat .reply-options span{flex-basis:100%;font-size:12px}
+#s-thread .msgs{position:absolute;inset:var(--chat-header-height) 0 var(--chat-composer-height);overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 24px;scrollbar-width:none}
+#s-thread .msgs>*{flex:none}
+#s-thread .day{color:var(--secondary);margin:4px 0 14px;font-size:12px}
+#s-thread .day::before,#s-thread .day::after{background:color-mix(in srgb,var(--secondary) 35%,transparent)}
+#s-thread .mrow{margin-bottom:16px}
+#s-thread .mrow.cont{margin-bottom:6px}
+#s-thread .msg-ava{margin-bottom:2px}
+#s-thread .m-col{max-width:calc(100% - 46px)}
+#s-thread .chat-glass{display:grid;gap:4px;max-width:100%;padding:9px 12px;border-radius:16px 16px 16px 5px;background:var(--chat-in);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#s-thread .me .chat-glass{color:white;background:var(--chat-out);border-radius:16px 16px 5px 16px}
+#s-thread .chat-glass :is(.bub,.voice){color:inherit;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#s-thread .chat-glass time{justify-self:end;color:inherit;opacity:.78;font-size:10px;margin:0;padding:0}
+#s-thread .mimg{width:min(185px,50vw);aspect-ratio:16/10;border-radius:10px}
+#s-thread .voice{min-width:0;max-width:100%}
+#s-thread .wave{min-width:38px;gap:1px}
+#s-thread .v-dur{font-size:11px;white-space:nowrap}
+#s-thread .voice.them .v-show{color:var(--accent-text)}
+#s-thread .v-txt{color:inherit}
+#s-thread .reply-options{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+#s-thread .reply-options span{flex-basis:100%;font-size:12px}
 .reply-option{border-radius:99px;border:1px solid var(--line);background:var(--chat-in);color:var(--text);padding:6px 10px;font-size:12px}
-#s-thread.chris-chat .composer{bottom:0;background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px}
-#s-thread.chris-chat .composer input{min-width:0;background:color-mix(in srgb,var(--surface) 42%,transparent);border:1px solid var(--line);color:var(--text)}
-#s-thread.chris-chat .composer input:focus{outline:0;border-color:var(--meet-primary)}
-#s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
-.chris-chat .send{background:var(--meet-primary);color:white}
+#s-thread .composer{bottom:0;min-height:var(--chat-composer-height);background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px;border-top:0;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#s-thread .composer input{min-width:0;background:color-mix(in srgb,var(--surface) 42%,transparent);border:1px solid var(--line);color:var(--text)}
+#s-thread .composer input:focus{outline:0;border-color:var(--meet-primary)}
+#s-thread .composer input::placeholder{color:var(--muted)}
+#s-thread .send{background:var(--meet-primary);color:white}
+@media(max-width:350px),(max-height:600px){
+  #s-thread{--chat-header-height:68px}
+  #s-thread .th-head{padding-inline:8px}
+}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=d33e3fd3ef">
+<link rel="stylesheet" href="assets/android-ui.css?v=f62bf9dfcb">
 </head>
 <body>
 <template id="chrisTools">
@@ -1296,7 +1306,7 @@ const CHARACTERS = [
     bio:"Call me Jack. Mechanic by day, off-road racer on weekends — if it has an engine, I can fix it or make it louder. I like country music, quiet fishing spots, and watching the sunset from the back of my truck. When I love someone, I put my whole heart into it. No games, just me.",
     opener:"Hey, you. Just finished rebuilding an engine and I’m covered in grease, but I had to say hi first. How’s your day been?",
     replies:["Sunset drive this weekend? I’ll bring the blanket, you pick the music.","Anybody gives you a hard time, you tell me. I mean that.","You just made me grin like an idiot in the middle of the shop."] },
-  { id:"jihoon", name:"Kim Ji-hoon", short:"Ji-hoon", age:21, avatar:"assets/cdef780de2afab5305bfe5c8219d3d42.jpg", height:"183 cm", zodiac:"Libra", mbti:"ENFP", nation:"South Korean", origin:"Idol trainee & fashion model in Seoul",
+  { id:"jihoon", name:"Kim Ji-hoon", short:"Ji-hoon", age:21, chatBg:"assets/chat-kim-closeup.webp", avatar:"assets/cdef780de2afab5305bfe5c8219d3d42.jpg", height:"183 cm", zodiac:"Libra", mbti:"ENFP", nation:"South Korean", origin:"Idol trainee & fashion model in Seoul",
     video:"assets/61eebe06fcb9ec79045479e4fba965ae.mp4", poster:"assets/733c3353a22c6a84c05879727abd2609.jpg",
     meetCover:1,
     photos:[null,"assets/aa7e59386d7075f09adc714858eb5738.jpg","assets/8474c4b3a95973654b19460268be044c.jpg","assets/bd68c42b47c34a603e641fe29181147f.jpg"],
@@ -1824,23 +1834,24 @@ function waveHTML(seed){
   const r = rng(hash(seed) + 3);
   return Array.from({ length:16 }, () => `<i style="height:${(30 + r() * 70).toFixed(0)}%"></i>`).join("");
 }
-function msgHTML(m, i, arr, c){
-  const mine = m.from === "me", next = arr[i + 1], cont = next && next.from === m.from && next.t - m.t < 5 * 60e3;
+function msgHTML(m, i, arr, c, day){
+  const mine = m.from === "me", next = arr[i + 1];
+  const cont = next && next.from === m.from && next.t - m.t < 5 * 60e3 &&
+    new Date(next.t).toDateString() === day;
   let body;
   if (m.type === "image") body = `<button class="mimg" data-i="${i}" aria-label="Open photo"><img src="${m.src}" alt="Photo from ${esc(firstName(c))}"></button>`;
   else if (m.type === "voice") body = `<div class="voice ${mine ? "me" : "them"}" data-i="${i}">
-      <div class="v-main"><button class="v-play" aria-label="Play voice message">${ICON.play}</button><span class="wave" aria-hidden="true">${waveHTML((m.text || "") + i)}</span><span class="v-dur">${c.id === "chris" ? `<span class="elapsed">0:00</span> / ` : ""}${fmtDur(m.dur)}</span></div>
+      <div class="v-main"><button class="v-play" aria-label="Play voice message">${ICON.play}</button><span class="wave" aria-hidden="true">${waveHTML((m.text || "") + i)}</span><span class="v-dur"><span class="elapsed">0:00</span> / ${fmtDur(m.dur)}</span></div>
       ${m.text ? `<button class="v-show" aria-expanded="${!!m.shown}">${m.shown ? "Hide text" : "Show text"}</button><p class="v-txt"${m.shown ? "" : " hidden"}>${esc(m.text)}</p>` : ""}</div>`;
   else body = `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}</div>`;
   if (m.momentId){
     body += `<button class="reply-option moment-link" data-moment="${esc(m.momentId)}">View ${esc(m.momentTitle)}</button>`;
   }
-  if (c.id === "chris"){
-    return `<div class="mrow ${mine ? "me" : "them"}"><div class="m-col"><small class="sender">${mine ? "You" : esc(firstName(c))}</small><div class="chat-glass">${body}<time>${fmtTime(m.t)}</time></div></div></div>`;
-  }
-  return `<div class="mrow ${mine ? "me" : "them"}${cont ? " cont" : ""}">
-    ${mine ? "" : `<div class="msg-ava">${cont ? "" : faceHTML(c)}</div>`}
-    <div class="m-col">${body}${cont ? "" : `<time>${fmtTime(m.t)}</time>`}</div></div>`;
+  const speaker = mine ? "You" : esc(firstName(c));
+  return `<div class="mrow ${mine ? "me" : "them"}${cont ? " cont" : ""}" role="group" aria-label="${speaker}">
+    ${mine ? "" : `<div class="msg-ava" aria-hidden="true">${cont ? "" : faceHTML(c)}</div>`}
+    <div class="m-col"><div class="chat-glass">${body}${cont ? "" : `<time datetime="${new Date(m.t).toISOString()}">${fmtTime(m.t)}</time>`}</div></div>
+  </div>`;
 }
 
 let rec = null;
@@ -1849,17 +1860,16 @@ function openThread(id){
   activeThread = id;
   const c = byId(id), m = matches.find(x => x.id === id), first = firstName(c);
   m.unread = 0; m.nextPush = Infinity; syncChatBadge();
-  const androidChat = id === "chris";
-  $("s-thread").classList.toggle("chris-chat", androidChat);
+  const hasMoments = id === "chris";
   const capacity = buckets.reduce((sum, bucket) => sum + bucket.total, 0);
   const remaining = capacity ? Math.min(100, 100 * stamina / capacity) : 0;
   const bg = c.chatBg || photoPool(c)[0] || c.avatar;
   $("thread").innerHTML = `
     <div class="th-bg" style="background-image:url('${bg}')" aria-hidden="true"></div>
     <div class="th-head"><button class="back" id="back" aria-label="Back to chats"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}${androidChat ? `<svg class="stamina-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="ringGradient"><stop stop-color="var(--meet-primary)"/><stop offset="1" stop-color="#c5a3ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="${remaining} 100"/></svg>` : ""}</button>
+      <button class="ava ring th-ava" id="thAva" aria-label="View ${esc(first)}’s profile">${faceHTML(c)}${hasMoments ? `<svg class="stamina-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="ringGradient"><stop stop-color="var(--meet-primary)"/><stop offset="1" stop-color="#c5a3ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" pathLength="100" stroke-dasharray="${remaining} 100"/></svg>` : ""}</button>
       <div class="th-who"><b>${esc(first)}</b><small><span class="live"></span>Online</small></div>
-      ${androidChat ? $("chrisTools").innerHTML : `<button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
+      ${hasMoments ? $("chrisTools").innerHTML : `<button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
       <button class="th-btn" id="thMore" aria-label="More options"><svg class="i f" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}</div>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
@@ -1870,7 +1880,7 @@ function openThread(id){
   $("msgIn").value = m.draft || "";
   $("back").onclick = () => show("chats");
   $("thAva").onclick = () => openProfile(id);
-  if (androidChat){
+  if (hasMoments){
     $("thAva").title = `View Chris’s profile · ${Math.round(remaining)}% stamina`;
     $("thread").querySelector(".chat-tools").onclick = event => {
       const button = event.target.closest("[data-tool]");
@@ -1955,12 +1965,22 @@ function renderMsgs(m, typing){
     : "";
   const followLatest = typing || !box.children.length || box.scrollHeight - box.clientHeight - box.scrollTop < 5;
   const previousTop = box.scrollTop;
-  box.innerHTML = m.msgs.map((x, i, a) => {
-      const gap = i === 0 ? `<div class="day"><span>Today</span></div>`
-        : x.t - a[i - 1].t > 30 * 60e3 ? `<div class="day"><span>${fmtTime(x.t)}</span></div>` : "";
-      return gap + msgHTML(x, i, a, c);
-    }).join("") +
-    (typing ? `<div class="mrow them"><div class="msg-ava">${faceHTML(c)}</div><div class="m-col"><div class="bub them typing-dots" aria-label="${esc(firstName(c))} is typing"><i></i><i></i><i></i></div></div></div>` : "");
+  const today = new Date(), yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const todayKey = today.toDateString(), yesterdayKey = yesterday.toDateString();
+  let previousDay;
+  box.innerHTML = m.msgs.map((message, i, messages) => {
+    const date = new Date(message.t), day = date.toDateString();
+    let divider = "";
+    if (day !== previousDay){
+      const label = day === todayKey ? "Today" : day === yesterdayKey ? "Yesterday" :
+        date.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+      divider = `<div class="day"><span>${esc(label)}</span></div>`;
+      previousDay = day;
+    }
+    return divider + msgHTML(message, i, messages, c, day);
+  }).join("") +
+  (typing ? `<div class="mrow them"><div class="msg-ava" aria-hidden="true">${faceHTML(c)}</div><div class="m-col"><div class="chat-glass"><div class="bub them typing-dots" aria-label="${esc(firstName(c))} is typing"><i></i><i></i><i></i></div></div></div></div>` : "");
   box.insertAdjacentHTML("beforeend", suggestions);
   box.scrollTop = followLatest ? box.scrollHeight : previousTop;
 }
