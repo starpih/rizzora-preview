@@ -24,11 +24,16 @@
   --glass-shadow: rgb(63 35 64 / 6%);
   --meet-primary: var(--action-primary);
   --meet-affection: var(--affection);
+  --meet-tab-ink: var(--action-primary);
+  --meet-tag-border: #a777ed;
+  --meet-tag-fill: rgb(113 71 188 / 30%);
+  --meet-stamina: #f7a516;
   --nav-height: 66px;
   --nav-bottom: 16px;
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 16px);
 }
 :root[data-theme="dark"] {
+  --meet-tab-ink: var(--affection);
   --page: #221f36;
   --bg: var(--page);
   --app-bg: var(--page);
@@ -95,9 +100,10 @@
 #s-meet .stage { margin-bottom:calc(var(--nav-clearance) + 8px) }
 
 .btn, .pr-chat, .reply-option, .chip { border-radius:999px }
-.btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, .card .act.like, .chris-chat .send {
+.btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, .chris-chat .send {
   background:var(--button-fill); color:var(--on-action); border-color:transparent;
 }
+.card .act.like { background:var(--meet-affection); color:var(--on-action) }
 .btn.wide, :root:not([data-theme="dark"]) .btn.premium, .pr-chat { box-shadow:none }
 .btn:is(.amber,.premium):active, .pr-chat:active { background:var(--action-pressed) }
 .btn.line { border-color:var(--line) }

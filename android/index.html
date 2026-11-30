@@ -863,38 +863,37 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 @media (prefers-reduced-motion: reduce){.card,.photo,.toast{transition:none !important}}
 
 /* Android For You */
-:root{--meet-primary:#7429e8;--meet-affection:#ed4db6;--meet-tag:rgb(0 0 0 / .45)}
+:root{--meet-primary:#7429e8;--meet-affection:#ed4db6}
 #s-meet .mode-sw,#s-discover .mode-sw{align-self:flex-start;gap:6px;margin:4px 5.34% 12px}
 .mode-sw button{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:transparent;line-height:1.4;font-size:13px;font-weight:500}
-.mode-sw button.on{border-color:var(--muted);color:var(--text)}
+.mode-sw button.on{border-color:var(--meet-tab-ink);color:var(--meet-tab-ink)}
 .meet-primary,#mChat{background:var(--meet-primary);color:white}
 .mode-sw button.on::after{display:none}
 .stage{margin:0 5.34% 24px;min-height:0}
-.card{border-radius:24px;transform-origin:center bottom;box-shadow:none}
+.card{--choice-size:60px;--choice-bottom:15px;border-radius:24px;transform-origin:center bottom;box-shadow:none}
 .card.behind,.card.gone{pointer-events:none}
 .card.behind .bars,.card.moving .bars{visibility:hidden}
 .scrim{height:100%;background:linear-gradient(180deg,#180f2112,transparent 39%,#180f2180 68%,#100b19f5)}
-.card .info{left:16px;right:16px;bottom:88px;padding:0;max-height:calc(100% - 145px)}
-.card .name{font:400 26px/1.12 Georgia,serif}
+.card .info{left:16px;right:16px;bottom:calc(var(--choice-size) + var(--choice-bottom) + 42px);padding:0;max-height:calc(100% - var(--choice-size) - var(--choice-bottom) - 76px)}
+.card .name{font:700 clamp(24px,7.5vw,30px)/1.12 Georgia,serif}
 .card .identity,.card .extra{margin:5px 0;color:#e6dfe7;font-size:13px;line-height:1.4}
+.card .identity{font-weight:600}
 .card .tags{margin:8px 0 4px;gap:5px;max-height:none}
-.card .tag{font:500 12px/1.2 system-ui,sans-serif;padding:5px 10px;border:1px solid var(--affection);background:transparent;color:white}
-.card .quote{margin:6px 0 2px;font:400 16px/1.4 system-ui,sans-serif}
-.card .more{border:0;background:transparent;color:white;padding:5px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.card .actions{bottom:14px;gap:clamp(12px,4vw,22px)}
-.card .act.save{display:flex;flex-direction:column;gap:2px;width:72px;height:52px;border-radius:999px;background:#332b3f;color:white}
-.card .act.save .i{width:19px;height:19px}
-.card .save-price{display:flex;align-items:center;gap:2px;font:600 12px/1 system-ui,sans-serif}
-.card .save-price img{width:12px;height:14px}
+.card .tag{font:600 12px/1.2 system-ui,sans-serif;padding:5px 9px;border:1px solid var(--meet-tag-border);background:var(--meet-tag-fill);color:white}
+.card .quote{margin:8px 0 2px;font:italic 400 15px/1.5 Georgia,serif}
+.card .more{display:inline-block;margin:0;padding:0 3px;border:0;background:transparent;color:var(--meet-affection);font:700 13px/22px system-ui,sans-serif;vertical-align:baseline;white-space:nowrap}
+.card .actions{bottom:var(--choice-bottom);gap:clamp(14px,6vw,24px)}
+.card .actions .act{width:var(--choice-size);height:var(--choice-size);box-shadow:none}
+.card .act.pass{background:white;color:#675362}
+.card .act.save{background:var(--meet-stamina);color:white}
+.card .save-price{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;min-width:45px;height:18px;padding:0 6px;border-radius:999px;background:white;color:#9a4b08;font:800 11px/1 system-ui,sans-serif;white-space:nowrap}
+.card .save-price img{width:10px;height:12px}
 .card .act.save[aria-pressed="true"]{background:var(--action-primary)}
-.card .act.save[aria-pressed="true"] svg{fill:currentColor}
+.card .act.save[aria-pressed="true"] .save-price{color:var(--action-primary)}
 .card .extra p{margin:6px 0}
 .card .info.open{overflow-y:auto;overscroll-behavior:contain}
 .card:has(.info.open) .scrim{height:100%}
-.card .more{margin-left:0;min-width:44px;min-height:30px;text-align:left}
 .card .extra[hidden]{display:none}
-.card .act.pass{background:#211a2a;color:white;width:52px;height:52px}
-.card .act.like{background:var(--meet-primary);width:64px;height:64px}
 .card .act.like:active svg{transform:scale(1.16)}
 .card.gone .stamp.like{color:white;background:var(--meet-affection)}
 #meetLogin,.modal{width:min(380px,calc(100% - 32px));max-height:90%;inset:0;margin:auto;border:0;border-radius:24px;background:var(--bg);color:var(--text);padding:24px}
@@ -910,7 +909,11 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #meetLogin h2,#meetLogin p{margin:0}
 #meetLogin p{color:var(--muted);margin-bottom:8px}
 .modal[open]{display:flex;color:white;background:#211a2a}
-@media(max-height:580px){.card .info{bottom:62px;max-height:calc(100% - 96px);overflow-y:auto}.card .act.like,.card .act.pass{width:42px;height:42px}.card .actions{bottom:8px}}
+@media(max-height:580px){
+  .card{--choice-size:44px;--choice-bottom:12px}
+  .card .info{bottom:calc(var(--choice-size) + var(--choice-bottom) + 16px);max-height:calc(100% - 110px)}
+  .card .actions .i{width:22px;height:22px}
+}
 
 /* Chris's Android conversation */
 #s-thread.chris-chat {
@@ -958,7 +961,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
 .chris-chat .send{background:var(--meet-primary);color:white}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=53a9fea7da">
+<link rel="stylesheet" href="assets/android-ui.css?v=c805321204">
 </head>
 <body>
 <template id="chrisTools">
@@ -973,7 +976,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <div class="app" id="app">
   <header class="top">
     <div id="previewBrand">
-      <div class="brand" role="img" aria-label="awww"><img src="assets/awww-magenta.png" alt=""></div>
+      <div class="brand" role="img" aria-label="awww"><img src="assets/awww-purple-pink.png" alt=""></div>
       <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
         <option value="guest">未登录</option><option value="free">已登录 · 非 VIP</option><option value="premium">已登录 · VIP</option>
       </select></label>
@@ -1151,7 +1154,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
       <div class="g-feat" id="gFeat"></div>
       <div class="g-stage" aria-hidden="true">
         <div class="g-deck">
-          <div class="gb g-d3"></div><div class="gb g-d2"></div><div class="gb g-d1"><img class="gb-mark" src="assets/awww-magenta.png" alt=""></div>
+          <div class="gb g-d3"></div><div class="gb g-d2"></div><div class="gb g-d1"><img class="gb-mark" src="assets/awww-purple-pink.png" alt=""></div>
         </div>
       </div>
       <div class="g-meta"><span id="gFree"></span><span id="gPity"></span><span id="gHearts"></span></div>
@@ -1208,7 +1211,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         <button class="btn line" id="stamina"><span aria-hidden="true">☕</span>Stamina Supplement</button>
         <button class="rec-link" id="recLink">Purchase Record<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <button class="me-row" id="shopInstall"><img class="install-mark" src="assets/awww-magenta.png" alt="">Install app</button>
+      <button class="me-row" id="shopInstall"><img class="install-mark" src="assets/awww-purple-pink.png" alt="">Install app</button>
       <button class="me-row" id="shopLogout">Log out</button>
     </div></section>
 
@@ -1294,6 +1297,7 @@ const CHARACTERS = [
     replies:["Sunset drive this weekend? I’ll bring the blanket, you pick the music.","Anybody gives you a hard time, you tell me. I mean that.","You just made me grin like an idiot in the middle of the shop."] },
   { id:"jihoon", name:"Kim Ji-hoon", short:"Ji-hoon", age:21, avatar:"assets/cdef780de2afab5305bfe5c8219d3d42.jpg", height:"183 cm", zodiac:"Libra", mbti:"ENFP", nation:"South Korean", origin:"Idol trainee & fashion model in Seoul",
     video:"assets/61eebe06fcb9ec79045479e4fba965ae.mp4", poster:"assets/733c3353a22c6a84c05879727abd2609.jpg",
+    meetCover:1,
     photos:[null,"assets/aa7e59386d7075f09adc714858eb5738.jpg","assets/8474c4b3a95973654b19460268be044c.jpg","assets/bd68c42b47c34a603e641fe29181147f.jpg"],
     tags:["Pure sunshine","Gentle idol","Attentive warmth","Dreamy charisma","Playful","Optimistic","Affectionate","Ambitious"],
     tagline:"Eight hours of dance practice, and you’re still the best part of my day.",
@@ -1456,22 +1460,21 @@ function makeCard(c){
   el.className = "card"; el.dataset.id = c.id; el._i = 0;
   const n = (c.photos || c.scenes).length;
   el.innerHTML = `
-    ${Array.from({length:n}, (_, i) => `<div class="photo${i === 0 ? " on" : ""}">${sceneHTML(c, i)}</div>`).join("")}
+    ${Array.from({length:n}, (_, i) => `<div class="photo${i === 0 ? " on" : ""}">${sceneHTML(c, (i + (c.meetCover ?? 0)) % n)}</div>`).join("")}
     <div class="bars">${Array.from({length:n}, (_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>
     ${c.video ? `<button class="snd" aria-label="${soundOn ? "Turn sound off" : "Turn sound on"}">${soundOn ? SND_ON : SND_OFF}</button>` : ""}
     <div class="scrim"></div>
     <span class="stamp like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="stamp nope"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="stamp spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
     <div class="info">
       <h2 class="name">${c.name}</h2>
-      <p class="identity">${c.nation} · ${c.age} · ${c.height} · ${c.zodiac} · ${c.mbti}</p>
+      <p class="identity">${c.nation} · Age ${c.age} · ${c.height} · ${c.zodiac} · ${c.mbti}</p>
       <div class="tags">${c.tags.slice(0,3).map(t => `<span class="tag">${t}</span>`).join("")}</div>
-      <blockquote class="quote">“${c.tagline}”</blockquote>
-      <button class="more" aria-label="More about ${firstName(c)}" aria-expanded="false" aria-controls="about-${c.id}">More</button>
+      <p class="quote">“${c.tagline}” <button class="more" aria-label="More about ${firstName(c)}" aria-expanded="false" aria-controls="about-${c.id}"><span aria-hidden="true">… </span><span class="more-label">more</span></button></p>
       <div class="extra" id="about-${c.id}" hidden><p>${c.origin}</p><p>${c.bio}</p></div>
     </div>
       <div class="actions">
         <button class="act pass" data-choice="nope" aria-label="Pass"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <button type="button" class="act save" data-choice="save" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg><span class="save-price"><img alt="" src="assets/stamina.svg"><span>${SAVE_COST}</span></span></button>
+        <button type="button" class="act save" data-choice="save" aria-pressed="false"><svg class="i f" aria-hidden="true" viewBox="0 0 24 24"><path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.83 5.73 6.33.92a.53.53 0 0 1 .3.91l-4.58 4.46 1.08 6.3a.53.53 0 0 1-.77.56L12 18.2l-5.67 2.98a.53.53 0 0 1-.77-.56l1.08-6.3-4.58-4.46a.53.53 0 0 1 .3-.91l6.33-.92z"/></svg><span class="save-price"><img alt="" src="assets/stamina.svg"><span>${SAVE_COST}</span></span></button>
         <button class="act like big" data-choice="like" aria-label="Like"><svg class="i f" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
       </div>`;
   el.querySelectorAll("[data-choice]").forEach(button => {
@@ -1480,7 +1483,7 @@ function makeCard(c){
   el.querySelector(".more").addEventListener("click", e => {
     const open = el.querySelector(".info").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", open);
-    e.currentTarget.textContent = open ? "Less" : "More";
+    e.currentTarget.querySelector(".more-label").textContent = open ? "less" : "more";
     e.currentTarget.setAttribute("aria-label", (open ? "Less about " : "More about ") + firstName(c));
     el.querySelector(".extra").hidden = !open;
     const video = el.querySelector(".photo.on video");
@@ -2686,7 +2689,7 @@ function gFace(card, size){
 function gCard(card, size, flipped, tag = true){
   const t = !tag ? "" : card.dup ? `<span class="gc-tag dup">+${G_HEART_DUP[card.rar]} ♥</span>` : `<span class="gc-tag">New</span>`;
   return `<div class="gc ${card.rar.toLowerCase()} ${size}${flipped ? " flip done" : ""}" data-id="${card.id}" role="button" tabindex="0" aria-label="${card.rar} card from ${esc(byId(card.cid).name)}">
-    <div class="gc-in"><div class="gc-back"><div class="gb"><img class="gb-mark" src="assets/awww-magenta.png" alt=""></div></div>
+    <div class="gc-in"><div class="gc-back"><div class="gb"><img class="gb-mark" src="assets/awww-purple-pink.png" alt=""></div></div>
     <div class="gc-face">${gFace(card, size)}<span class="gr-badge ${card.rar.toLowerCase()}">${card.rar}</span>${t}</div></div></div>`;
 }
 function gFlip(el){
