@@ -1,23 +1,27 @@
-/* Android UI · Portal Light and Portal Dark */
+/* Android components with the demo’s light and dark palettes. */
 :root {
-  --action-primary: #7429e8;
-  --action-pressed: #5d21ba;
+  --action-primary: #ab358c;
+  --button-fill: linear-gradient(120deg, color-mix(in srgb, #de4fae 79%, #24162f), color-mix(in srgb, #8e4fc7 88%, #24162f));
+  --action-pressed: #852669;
   --on-action: white;
-  --affection: #ed4db6;
-  --page: #faf7f2;
+  --affection: #ea4eb8;
+  --page: #f8f2f5;
   --bg: var(--page);
   --app-bg: var(--page);
   --surface: white;
-  --raised: #f0e8ef;
-  --text: #231c26;
-  --muted: #706371;
-  --secondary: #554b58;
+  --raised: #efe6eb;
+  --text: #2a1027;
+  --muted: #7a6474;
+  --secondary: #5e4b59;
   --line: rgb(51 32 53 / 17%);
   --accent-text: var(--action-primary);
   --nav-glass: rgb(255 255 255 / 45%);
   --premium-ink: #79581c;
   --premium-surface: #f2eee8;
   --voice-ink: #7d418d;
+  --glass-tint: rgb(255 255 255 / 62%);
+  --glass-glint: rgb(255 255 255 / 50%);
+  --glass-shadow: rgb(63 35 64 / 6%);
   --meet-primary: var(--action-primary);
   --meet-affection: var(--affection);
   --nav-height: 66px;
@@ -25,27 +29,36 @@
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 16px);
 }
 :root[data-theme="dark"] {
-  --page: #18121f;
+  --page: #221f36;
   --bg: var(--page);
   --app-bg: var(--page);
-  --surface: #211a2a;
-  --raised: #2b2237;
-  --text: #f5f2fa;
-  --muted: #91869e;
-  --secondary: #bdb4c6;
+  --surface: #2e2a4a;
+  --raised: #393452;
+  --text: #fff;
+  --muted: #a39ec2;
+  --secondary: #c9c4e0;
   --line: rgb(255 255 255 / 13%);
-  --accent-text: #c5a3ff;
-  --nav-glass: rgb(71 60 80 / 45%);
+  --accent-text: #f2aada;
+  --nav-glass: rgb(58 53 82 / 45%);
   --premium-ink: #e6c980;
-  --premium-surface: #352c33;
-  --voice-ink: #c5a3ff;
+  --premium-surface: #383142;
+  --glass-tint: rgb(67 60 94 / 54%);
+  --glass-glint: rgb(237 227 255 / 8%);
+  --glass-shadow: rgb(14 11 29 / 16%);
+  --voice-ink: #e0b7ee;
 }
 .brand img { display:block; width:78px; height:39px; object-fit:contain }
 .brand .logo-white, [data-theme="dark"] .brand .logo-color { display:none }
 [data-theme="dark"] .brand .logo-white { display:block }
 .gb .gb-mark, .gc.small .gb-mark { width:52%; height:auto; max-width:108px; border-radius:0; background:none; box-shadow:none }
 .install-mark { width:30px; height:22px; object-fit:contain }
-.top .pill { background:var(--surface); border-color:var(--line); font-size:14px }
+.top { flex:none; min-height:76px; padding:14px 20px; gap:12px }
+.top-actions { gap:10px }
+.top .pill { min-height:42px; min-width:42px; font-size:14px }
+@media(max-width:350px),(max-height:600px) {
+  .top { min-height:64px; padding:10px 14px }
+  .top-actions { gap:6px }
+}
 .top .badge, .tabs .dot { background:var(--affection); color:#241326 }
 #guestPremium { color:var(--premium-ink) }
 
@@ -76,6 +89,12 @@
 }
 .tabs .tab.on { flex:0 0 var(--active-width); color:var(--on-action) }
 .tabs .tab .ico { width:24px; height:24px; background:none; color:inherit; box-shadow:none }
+.tab-play .ico::before {
+  --gamepad: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWdhbWVwYWQtMiBwcmV2aWV3LWljb24iPjxsaW5lIHgxPSI2IiB4Mj0iMTAiIHkxPSIxMSIgeTI9IjExIi8+PGxpbmUgeDE9IjgiIHgyPSI4IiB5MT0iOSIgeTI9IjEzIi8+PGxpbmUgeDE9IjE1IiB4Mj0iMTUuMDEiIHkxPSIxMiIgeTI9IjEyIi8+PGxpbmUgeDE9IjE4IiB4Mj0iMTguMDEiIHkxPSIxMCIgeTI9IjEwIi8+PHBhdGggZD0iTTE3LjMyIDVINi42OGE0IDQgMCAwIDAtMy45NzggMy41OWMtLjAwNi4wNTItLjAxLjEwMS0uMDE3LjE1MkMyLjYwNCA5LjQxNiAyIDE0LjQ1NiAyIDE2YTMgMyAwIDAgMCAzIDNjMSAwIDEuNS0uNSAyLTFsMS40MTQtMS40MTRBMiAyIDAgMCAxIDkuODI4IDE2aDQuMzQ0YTIgMiAwIDAgMSAxLjQxNC41ODZMMTcgMThjLjUuNSAxIDEgMiAxYTMgMyAwIDAgMCAzLTNjMC0xLjU0NS0uNjA0LTYuNTg0LS42ODUtNy4yNTgtLjAwNy0uMDUtLjAxMS0uMS0uMDE3LS4xNTFBNCA0IDAgMCAwIDE3LjMyIDV6Ii8+PC9zdmc+");
+  content:""; display:block; width:24px; height:24px; background:currentColor;
+  mask:var(--gamepad) center / contain no-repeat;
+  -webkit-mask:var(--gamepad) center / contain no-repeat;
+}
 .tabs .ico svg { width:24px; height:24px; stroke-width:2.55 }
 .tab-label { max-width:0; opacity:0; overflow:hidden; white-space:nowrap; transition:max-width var(--motion),opacity 145ms,margin var(--motion) }
 .tab.on .tab-label { max-width:60px; margin-left:7px; opacity:1 }
@@ -84,8 +103,8 @@
 #s-meet .stage { margin-bottom:calc(var(--nav-clearance) + 8px) }
 
 .btn, .pr-chat, .reply-option, .chip { border-radius:999px }
-.btn.amber, .btn.premium, #mChat, .pr-chat, .chip.on {
-  background:var(--action-primary); color:var(--on-action); border-color:transparent;
+.btn.amber, .btn.premium, #mChat, .pr-chat, .meet-primary, .card .act.like, .chris-chat .send {
+  background:var(--button-fill); color:var(--on-action); border-color:transparent;
 }
 .btn.wide, :root:not([data-theme="dark"]) .btn.premium, .pr-chat { box-shadow:none }
 .btn:is(.amber,.premium):active, .pr-chat:active { background:var(--action-pressed) }
@@ -127,3 +146,22 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 .pr-bio { color:var(--secondary) }
 .pr-ico { background:color-mix(in srgb,var(--action-primary) 15%,transparent); border-color:var(--line); color:var(--accent-text) }
 .pr-chip { background:var(--raised); border-color:var(--line) }
+
+
+/* Translucent panels use a soft highlight and shadow for separation. */
+.top .pill, .row, .p-row, .acct, .me-row, .vibe, .rec-row, .nt, .plan, .pk,
+.sw-row, .link-row, #s-shop .memb:not(:has(.m-prem)) {
+  background:linear-gradient(145deg,var(--glass-glint),transparent 55%),var(--glass-tint);
+  border:0;
+  box-shadow:0 5px 16px var(--glass-shadow);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+}
+.nt.unread, .row.unread { background-color:color-mix(in srgb,var(--glass-tint) 90%,var(--affection)) }
+.plan.on, .pk.on { box-shadow:inset 0 0 0 2px var(--action-primary),0 5px 16px var(--glass-shadow) }
+.chip, .pr-chip, .pr-ico, .sky, .reply-option { border:0 }
+.chip.on { color:var(--on-action); background:var(--action-primary) }
+#s-thread.chris-chat .th-head { height:76px; padding-inline:14px; border-bottom:0 }
+#s-thread.chris-chat .composer { border-top:0 }
+@media(max-width:350px),(max-height:600px) {
+  #s-thread.chris-chat .th-head { height:68px; padding-inline:8px }
+}
