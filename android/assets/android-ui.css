@@ -197,14 +197,20 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
   --view-top:0px;
   --safe-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
   --safe-height:calc(var(--view-height) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  --frame-width:var(--safe-width);
-  --frame-height:var(--safe-height);
+  --preview-toolbar-height:40px;
+  --preview-toolbar-gap:12px;
+  --preview-gutter:12px;
+  --preview-headroom:calc(var(--preview-toolbar-height) + var(--preview-toolbar-gap));
+  --preview-content-height:max(0px,calc(var(--safe-height) - var(--preview-headroom) - 2 * var(--preview-gutter)));
+  --frame-width:min(412px,var(--safe-width));
+  --frame-height:min(917px,var(--preview-content-height));
   --frame-left:calc(env(safe-area-inset-left,0px) + (var(--safe-width) - var(--frame-width)) / 2);
-  --frame-top:calc(var(--view-top) + env(safe-area-inset-top,0px) + (var(--safe-height) - var(--frame-height)) / 2);
-  --frame-radius:0px;
+  --frame-top:calc(var(--view-top) + env(safe-area-inset-top,0px) + var(--preview-gutter) + var(--preview-headroom) + (var(--preview-content-height) - var(--frame-height)) / 2);
+  --frame-radius:24px;
 }
 @supports (height:100dvh) { :root { --view-height:100dvh } }
 html,body { overflow:hidden; overscroll-behavior:none }
+body { background:color-mix(in srgb,var(--page) 87%,var(--text)) }
 html, #app, #app * { scrollbar-width:none }
 html::-webkit-scrollbar, #app::-webkit-scrollbar, #app *::-webkit-scrollbar { display:none }
 #app, #gx {
@@ -225,22 +231,15 @@ html::-webkit-scrollbar, #app::-webkit-scrollbar, #app *::-webkit-scrollbar { di
 }
 #modal .m-box { margin-block:auto }
 .pr-hero { height:min(calc(var(--frame-height) * .54),440px) }
-@media (min-width:700px) and (pointer:fine), (min-width:700px) and (min-height:500px) {
-  :root { --frame-width:412px; --frame-height:min(917px,var(--safe-height)); --frame-radius:24px }
-  body { background:color-mix(in srgb,var(--page) 87%,var(--text)) }
-  #app { box-shadow:0 8px 36px #100a182b }
+#app { box-shadow:0 8px 36px #100a182b }
+#previewRail {
+  display:flex; align-items:center; position:fixed;
+  top:calc(var(--frame-top) - var(--preview-headroom)); left:var(--frame-left);
+  width:var(--frame-width); height:var(--preview-toolbar-height); padding-inline:8px;
 }
-#previewRail { display:none }
 #previewBrand { min-width:0 }
-#previewControl { display:grid; gap:5px; color:var(--secondary) }
+#previewControl { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; color:var(--secondary) }
 #previewControl span { font-size:13px; font-weight:600 }
-#previewAccount { border:0; border-radius:6px; background:var(--surface); color:var(--text); font:inherit; cursor:pointer }
-#previewBrand #previewControl span { display:none }
-#previewBrand #previewAccount { width:100%; max-width:96px; height:23px; font-size:11px }
-#previewBrand:has(#previewControl) .brand img { height:29px }
-@media (min-width:820px) {
-  #previewRail { display:block; position:fixed; top:max(16px,var(--frame-top)); right:calc(100% - var(--frame-left) + 18px); width:154px }
-  #previewRail select { padding:9px 6px; font-size:14px }
-}
+#previewAccount { width:154px; height:36px; padding:0 10px; border:0; border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:14px; cursor:pointer }
 .guest-name, .guest-me, .app:not(.meet-signed-in) :is(.member-me,#s-shop .acct-name,#s-shop .acct-mail,#s-shop .acct-ava,#stBoxes,#recLink,#chatDot,#bellBadge) { display:none }
 .app:not(.meet-signed-in) .guest-me, .app:not(.meet-signed-in) .guest-name { display:block }

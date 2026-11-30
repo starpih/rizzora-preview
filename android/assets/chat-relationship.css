@@ -86,7 +86,7 @@
 .relationship-story p { margin:0 0 18px; color:var(--secondary); font-size:14px; line-height:1.65 }
 .relationship-story .story-card { display:flex; align-items:center; gap:12px; width:100%; border:0; background:var(--glass-tint); color:var(--text); padding:10px; border-radius:12px; text-align:left; margin-bottom:8px }
 .story-card img { width:40px; height:48px; border-radius:7px; object-fit:cover }
-.chat-menu { position:absolute; right:12px; top:82px; width:232px; border:0; border-radius:20px; padding:8px; background:var(--raised); box-shadow:0 12px 36px #100c2033; backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px); animation:relationshipEnter .18s ease-out }
+.chat-menu { position:absolute; right:12px; top:82px; width:232px; max-height:calc(100% - 94px); overflow-y:auto; overscroll-behavior:contain; border:0; border-radius:20px; padding:8px; background:var(--raised); box-shadow:0 12px 36px #100c2033; backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px); animation:relationshipEnter .18s ease-out }
 .chat-menu button { width:100%; min-height:58px; display:flex; align-items:center; gap:12px; padding:8px 12px; background:none; border:0; border-radius:12px; color:var(--muted); text-align:left }
 .chat-menu button:hover,.chat-menu button:focus-visible { background:color-mix(in srgb,var(--secondary) 9%,transparent); outline:2px solid transparent }
 .chat-menu button:focus-visible { outline-color:var(--accent-text) }

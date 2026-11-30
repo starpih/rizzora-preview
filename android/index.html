@@ -982,8 +982,8 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   #s-thread .th-head{padding-inline:8px}
 }
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=da59b0aa97">
-<link rel="stylesheet" href="assets/chat-relationship.css?v=90d1c64676">
+<link rel="stylesheet" href="assets/android-ui.css?v=4383598b15">
+<link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
 </head>
 <body>
 <template id="chrisTools">
@@ -994,14 +994,15 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
           <button type="button" data-tool="drama" aria-label="Short drama" title="Short drama"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M7 4 4 9m9-5-3 5m9-5-3 5m-5 3 3 2-3 2Z"/></svg></button>
         </div>
 </template>
-<aside id="previewRail" aria-label="预览设置"></aside>
+<aside id="previewRail" aria-label="预览设置">
+  <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
+    <option value="guest">未登录</option><option value="free">已登录 · 非 VIP</option><option value="premium">已登录 · VIP</option>
+  </select></label>
+</aside>
 <div class="app" id="app">
   <header class="top">
     <div id="previewBrand">
       <div class="brand" role="img" aria-label="awww"><img src="assets/awww-purple-pink.png" alt=""></div>
-      <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
-        <option value="guest">未登录</option><option value="free">已登录 · 非 VIP</option><option value="premium">已登录 · VIP</option>
-      </select></label>
     </div>
     <div class="top-actions">
       <button class="pill theme-ico" id="themeBtn" aria-label="Switch to light mode"></button>
@@ -3193,12 +3194,6 @@ $("stPill").onclick = () => show(stamina > 0 ? "shop" : "stamina");
 syncStamina();
 renderMe();
 $("previewAccount").onchange = e => setPreviewAccount(e.target.value);
-const widePreview = matchMedia("(min-width:820px)");
-function placePreviewControl(){
-  $(widePreview.matches ? "previewRail" : "previewBrand").appendChild($("previewControl"));
-}
-widePreview.addEventListener("change", placePreviewControl);
-placePreviewControl();
 
 renderDeck();
 </script>
