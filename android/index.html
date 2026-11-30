@@ -923,12 +923,13 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   --chat-out:color-mix(in srgb,var(--meet-primary) 70%,transparent);
   --chat-header-height:76px;
   --chat-composer-height:64px;
-  color-scheme:inherit; background:var(--bg);
+  color-scheme:inherit; background:var(--bg); overflow:clip;
 }
 :root[data-theme="light"] #s-thread{--chat-out:rgb(84 29 173 / 70%)}
 #s-thread .th-bg{inset:-10px;opacity:.3;filter:blur(6px);background-position:50% 35%}
 #s-thread .th-bg::after{display:none}
-#s-thread .th-head,#s-thread .composer{position:absolute;left:0;right:0;z-index:3}
+#s-thread .thread{padding-top:var(--chat-header-height);overflow:clip}
+#s-thread .th-head{position:absolute;left:0;right:0;z-index:3}
 #s-thread .th-head{top:0;height:var(--chat-header-height);padding:6px 14px;gap:7px;border-bottom:0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 #s-thread .th-head .back{width:36px;color:var(--text)}
 #s-thread .th-head .ava{position:relative;width:44px;height:44px;flex:none;background:none;box-shadow:none}
@@ -941,7 +942,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .chat-tools button{background:transparent;color:var(--muted);border:0;border-radius:10px;width:clamp(30px,9vw,40px);height:42px;padding:6px}
 .chat-tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .chat-tools [data-tool=game]{color:var(--text);background:color-mix(in srgb,var(--meet-primary) 18%,transparent)}
-#s-thread .msgs{position:absolute;inset:var(--chat-header-height) 0 var(--chat-composer-height);overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 24px;scrollbar-width:none}
+#s-thread .msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 24px;scrollbar-width:none}
 #s-thread .msgs>*{flex:none}
 #s-thread .day{color:var(--secondary);margin:4px 0 14px;font-size:12px}
 #s-thread .day::before,#s-thread .day::after{background:color-mix(in srgb,var(--secondary) 35%,transparent)}
@@ -959,10 +960,15 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #s-thread .v-dur{font-size:11px;white-space:nowrap}
 #s-thread .voice.them .v-show{color:var(--accent-text)}
 #s-thread .v-txt{color:inherit}
-#s-thread .reply-options{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
-#s-thread .reply-options span{flex-basis:100%;font-size:12px}
+#s-thread .chat-bottom{flex:none;z-index:3}
+#s-thread .reply-options{display:grid;gap:6px;padding:8px 0 7px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#s-thread .reply-options-label{margin-inline:16px;color:var(--secondary);font-size:12px;line-height:16px}
+#s-thread .reply-track{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+#s-thread .reply-track.is-scrollable{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px}
+#s-thread .reply-track .reply-option{flex:none;max-width:100%;min-height:33px;padding-inline:12px;overflow-wrap:anywhere;scroll-snap-align:start}
+#s-thread .reply-track .reply-option:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
 .reply-option{border-radius:99px;border:1px solid var(--line);background:var(--chat-in);color:var(--text);padding:6px 10px;font-size:12px}
-#s-thread .composer{bottom:0;min-height:var(--chat-composer-height);background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px;border-top:0;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+#s-thread .composer{min-height:var(--chat-composer-height);background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px;border-top:0;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
 #s-thread .composer input{min-width:0;background:color-mix(in srgb,var(--surface) 42%,transparent);border:1px solid var(--line);color:var(--text)}
 #s-thread .composer input:focus{outline:0;border-color:var(--meet-primary)}
 #s-thread .composer input::placeholder{color:var(--muted)}
@@ -1280,6 +1286,7 @@ const CHARACTERS = [
     tagline:"I build AI for a living. You’re the first thing I can’t predict.",
     bio:"I’m Chris, 22, Italian-American. Tech Product Manager and AI startup co-founder in Los Angeles. By day I chase success, at night I chase sunsets and you ❤️",
     opener:"Hey you. I just caught the sunset from the rooftop and thought, this would be better with company. What are you up to tonight?",
+    suggestedReplies:["Where did you catch that sunset?","Share another photo","What are you listening to tonight?"],
     replies:["Okay, that’s officially the best thing I’ve heard all day.","Night drive later? I’ll pick the playlist, you pick the destination.","You know you’re really easy to talk to, right? I mean that."],
     scenes:[{base:["#1e1030","#08050e"],light:"190,140,255"},{base:["#141a26","#06080c"],light:"170,190,230"},{base:["#2a0e18","#0b0407"],light:"255,100,130"}] },
   { id:"enzo", name:"Enzo Ferrari", age:34, avatar:"assets/c79a63aa995e65e69291377ff79d4948.jpg", height:"188 cm", zodiac:"Scorpio", mbti:"ESTP", nation:"Italian", origin:"Race car driver & automotive brand consultant",
@@ -1864,6 +1871,8 @@ function openThread(id){
   const capacity = buckets.reduce((sum, bucket) => sum + bucket.total, 0);
   const remaining = capacity ? Math.min(100, 100 * stamina / capacity) : 0;
   const bg = c.chatBg || photoPool(c)[0] || c.avatar;
+  const suggestions = c.suggestedReplies ?? [];
+  const scrollReplies = suggestions.length >= 3;
   $("thread").innerHTML = `
     <div class="th-bg" style="background-image:url('${bg}')" aria-hidden="true"></div>
     <div class="th-head"><button class="back" id="back" aria-label="Back to chats"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -1872,12 +1881,28 @@ function openThread(id){
       ${hasMoments ? $("chrisTools").innerHTML : `<button class="th-btn crown" id="thCrown" aria-label="Premium"><svg class="i" viewBox="0 0 24 24"><path d="m2 7 5 4 5-7 5 7 5-4-2 12H4Z"/><path d="M4 21h16"/></svg></button>
       <button class="th-btn" id="thMore" aria-label="More options"><svg class="i f" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`}</div>
     <div class="msgs" id="msgs"></div>
-    <form class="composer" id="composer">
-      <button type="button" class="c-mic" id="micBtn" aria-label="Record a voice message">${ICON.mic}</button>
-      <input id="msgIn" placeholder="Message ${esc(first)}…" autocomplete="off" aria-label="Message">
-      <span class="rec-label" id="recLabel" hidden><span class="rec-dot"></span><span id="recTime">0:00</span><button type="button" class="rec-cancel" id="recCancel">Cancel</button></span>
-      <button class="send" aria-label="Send">${ICON.send}</button></form>`;
+    <div class="chat-bottom">
+      ${suggestions.length ? `<section class="reply-options" aria-labelledby="replyOptionsLabel">
+        <span class="reply-options-label" id="replyOptionsLabel">you can say:</span>
+        <div class="reply-track${scrollReplies ? " is-scrollable" : ""}"${scrollReplies ? ' tabindex="0" role="group" aria-labelledby="replyOptionsLabel"' : ""}>
+          ${suggestions.map(reply => `<button class="reply-option" type="button">${esc(reply)}</button>`).join("")}
+        </div>
+      </section>` : ""}
+      <form class="composer" id="composer">
+        <button type="button" class="c-mic" id="micBtn" aria-label="Record a voice message">${ICON.mic}</button>
+        <input id="msgIn" placeholder="Message ${esc(first)}…" autocomplete="off" aria-label="Message">
+        <span class="rec-label" id="recLabel" hidden><span class="rec-dot"></span><span id="recTime">0:00</span><button type="button" class="rec-cancel" id="recCancel">Cancel</button></span>
+        <button class="send" aria-label="Send">${ICON.send}</button>
+      </form>
+    </div>`;
   $("msgIn").value = m.draft || "";
+  const replyTrack = $("thread").querySelector(".reply-track");
+  if (replyTrack) replyTrack.onclick = event => {
+    const suggestion = event.target.closest("button");
+    if (!suggestion) return;
+    $("msgIn").value = suggestion.textContent;
+    $("msgIn").focus({preventScroll:true});
+  };
   $("back").onclick = () => show("chats");
   $("thAva").onclick = () => openProfile(id);
   if (hasMoments){
@@ -1913,12 +1938,6 @@ function openThread(id){
     if (moment){
       const card = gBuildPool().find(card => card.id === moment.dataset.moment && card.cid === id);
       if (card && gOwned[card.id]) gZoom(card, false);
-      return;
-    }
-    const suggestion = e.target.closest(".reply-option");
-    if (suggestion){
-      $("msgIn").value = suggestion.textContent;
-      $("msgIn").focus();
       return;
     }
     const img = e.target.closest(".mimg");
@@ -1960,9 +1979,6 @@ function reply(c, m, said, viaVoice = false){
 function renderMsgs(m, typing){
   const box = $("msgs"); if (!box) return;
   const c = byId(m.id);
-  const suggestions = c.id === "chris"
-    ? '<div class="reply-options"><span>you can say:</span><button class="reply-option">Where did you catch that sunset?</button><button class="reply-option">Share another photo</button></div>'
-    : "";
   const followLatest = typing || !box.children.length || box.scrollHeight - box.clientHeight - box.scrollTop < 5;
   const previousTop = box.scrollTop;
   const today = new Date(), yesterday = new Date(today);
@@ -1981,7 +1997,6 @@ function renderMsgs(m, typing){
     return divider + msgHTML(message, i, messages, c, day);
   }).join("") +
   (typing ? `<div class="mrow them"><div class="msg-ava" aria-hidden="true">${faceHTML(c)}</div><div class="m-col"><div class="chat-glass"><div class="bub them typing-dots" aria-label="${esc(firstName(c))} is typing"><i></i><i></i><i></i></div></div></div></div>` : "");
-  box.insertAdjacentHTML("beforeend", suggestions);
   box.scrollTop = followLatest ? box.scrollHeight : previousTop;
 }
 
