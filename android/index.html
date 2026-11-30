@@ -865,8 +865,9 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 /* Android For You */
 :root{--meet-primary:#7429e8;--meet-affection:#ed4db6;--meet-tag:rgb(0 0 0 / .45)}
 #s-meet .mode-sw,#s-discover .mode-sw{align-self:flex-start;gap:6px;margin:4px 5.34% 12px}
-.mode-sw button{border-radius:99px;padding:4px 13px;background:var(--surface);line-height:1.4;font-size:13px}
-.mode-sw button.on,.meet-primary,#mChat{background:var(--meet-primary);color:white}
+.mode-sw button{border:1px solid var(--line);border-radius:99px;padding:3px 12px;background:transparent;line-height:1.4;font-size:13px;font-weight:500}
+.mode-sw button.on{border-color:var(--muted);color:var(--text)}
+.meet-primary,#mChat{background:var(--meet-primary);color:white}
 .mode-sw button.on::after{display:none}
 .stage{margin:0 5.34% 24px;min-height:0}
 .card{border-radius:24px;transform-origin:center bottom;box-shadow:none}
@@ -874,13 +875,24 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .card.behind .bars,.card.moving .bars{visibility:hidden}
 .scrim{height:100%;background:linear-gradient(180deg,#180f2112,transparent 39%,#180f2180 68%,#100b19f5)}
 .card .info{left:16px;right:16px;bottom:88px;padding:0;max-height:calc(100% - 145px)}
-.card .name{font:400 clamp(26px,8vw,36px)/1.12 Georgia,serif}
+.card .name{font:400 26px/1.12 Georgia,serif}
 .card .identity,.card .extra{margin:5px 0;color:#e6dfe7;font-size:13px;line-height:1.4}
 .card .tags{margin:8px 0 4px;gap:5px;max-height:none}
-.card .tag{font:500 12px/1.2 system-ui,sans-serif;padding:5px 10px;border:0;background:var(--meet-tag);color:white;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card .tag{font:500 12px/1.2 system-ui,sans-serif;padding:5px 10px;border:1px solid var(--affection);background:transparent;color:white}
 .card .quote{margin:6px 0 2px;font:400 16px/1.4 system-ui,sans-serif}
-.card .more,.super-choice{border:0;background:transparent;color:white;padding:5px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.card .actions{bottom:14px;gap:22px}
+.card .more{border:0;background:transparent;color:white;padding:5px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.card .actions{bottom:14px;gap:clamp(12px,4vw,22px)}
+.card .act.save{display:flex;flex-direction:column;gap:2px;width:72px;height:52px;border-radius:999px;background:#332b3f;color:white}
+.card .act.save .i{width:19px;height:19px}
+.card .save-price{display:flex;align-items:center;gap:2px;font:600 12px/1 system-ui,sans-serif}
+.card .save-price img{width:12px;height:14px}
+.card .act.save[aria-pressed="true"]{background:var(--action-primary)}
+.card .act.save[aria-pressed="true"] svg{fill:currentColor}
+.card .extra p{margin:6px 0}
+.card .info.open{overflow-y:auto;overscroll-behavior:contain}
+.card:has(.info.open) .scrim{height:100%}
+.card .more{margin-left:0;min-width:44px;min-height:30px;text-align:left}
+.card .extra[hidden]{display:none}
 .card .act.pass{background:#211a2a;color:white;width:52px;height:52px}
 .card .act.like{background:var(--meet-primary);width:64px;height:64px}
 .card .act.like:active svg{transform:scale(1.16)}
@@ -946,7 +958,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 #s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
 .chris-chat .send{background:var(--meet-primary);color:white}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=348efaf130">
+<link rel="stylesheet" href="assets/android-ui.css?v=53a9fea7da">
 </head>
 <body>
 <template id="chrisTools">
@@ -961,7 +973,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <div class="app" id="app">
   <header class="top">
     <div id="previewBrand">
-      <div class="brand" role="img" aria-label="awww"><img class="logo-color" src="assets/awww-color.png" alt=""><img class="logo-white" src="assets/awww-white.png" alt=""></div>
+      <div class="brand" role="img" aria-label="awww"><img src="assets/awww-magenta.png" alt=""></div>
       <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
         <option value="guest">未登录</option><option value="free">已登录 · 非 VIP</option><option value="premium">已登录 · VIP</option>
       </select></label>
@@ -1139,7 +1151,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
       <div class="g-feat" id="gFeat"></div>
       <div class="g-stage" aria-hidden="true">
         <div class="g-deck">
-          <div class="gb g-d3"></div><div class="gb g-d2"></div><div class="gb g-d1"><img class="gb-mark" src="assets/awww-white.png" alt=""></div>
+          <div class="gb g-d3"></div><div class="gb g-d2"></div><div class="gb g-d1"><img class="gb-mark" src="assets/awww-magenta.png" alt=""></div>
         </div>
       </div>
       <div class="g-meta"><span id="gFree"></span><span id="gPity"></span><span id="gHearts"></span></div>
@@ -1196,7 +1208,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         <button class="btn line" id="stamina"><span aria-hidden="true">☕</span>Stamina Supplement</button>
         <button class="rec-link" id="recLink">Purchase Record<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <button class="me-row" id="shopInstall"><img class="install-mark" src="assets/awww-color.png" alt="">Install app</button>
+      <button class="me-row" id="shopInstall"><img class="install-mark" src="assets/awww-magenta.png" alt="">Install app</button>
       <button class="me-row" id="shopLogout">Log out</button>
     </div></section>
 
@@ -1216,11 +1228,11 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   </div>
 
   <nav class="tabs" id="tabs" aria-label="Main navigation">
-    <button class="tab on" aria-current="page" data-tab="meet"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 21S3 15.3 3 9.6C3 4.5 9.1 3 12 7.2 14.9 3 21 4.5 21 9.6 21 15.3 12 21 12 21Z"/></svg></span><span class="tab-label">Meet</span></button>
-    <button class="tab" data-tab="chats"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 4.5h18v13H9L3 22V4.5Z"/></svg></span><span class="tab-label">Chats</span><span class="dot" id="chatDot" hidden>0</span></button>
-    <button class="tab tab-play" data-tab="play"><span class="ico" aria-hidden="true"></span><span class="tab-label">Play</span></button>
-    <button class="tab" data-tab="me"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 11.8a4.6 4.6 0 1 0 0-9.2 4.6 4.6 0 0 0 0 9.2ZM3 21.3c0-4.3 4.1-7.1 9-7.1s9 2.8 9 7.1"/></svg></span><span class="tab-label">Me</span></button>
-    <button class="tab" data-tab="shop"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 8h14.8L21 21H3L4.6 8ZM8 8V6a4 4 0 0 1 8 0v2"/></svg></span><span class="tab-label">Lounge</span></button>
+    <button class="tab on" aria-current="page" data-tab="meet"><span class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-handshake preview-icon"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span><span class="tab-label">Meet</span></button>
+    <button class="tab" data-tab="chats"><span class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle-heart preview-icon"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M7.828 13.07A3 3 0 0 1 12 8.764a3 3 0 0 1 5.004 2.224 3 3 0 0 1-.832 2.083l-3.447 3.62a1 1 0 0 1-1.45-.001z"/></svg></span><span class="tab-label">Chats</span><span class="dot" id="chatDot" hidden>0</span></button>
+    <button class="tab tab-play" data-tab="play"><span class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight preview-icon"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"/><path d="m15 5 1.425-1.425"/><path d="m17 8 1.53-1.53"/><path d="M9.713 12.185 7 18"/></svg></span><span class="tab-label">Play</span></button>
+    <button class="tab" data-tab="me"><span class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round preview-icon"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span><span class="tab-label">Me</span></button>
+    <button class="tab" data-tab="shop"><span class="ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-store preview-icon"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg></span><span class="tab-label">Lounge</span></button>
   </nav>
 
   <dialog id="meetLogin" aria-labelledby="loginTitle" aria-describedby="loginReason">
@@ -1363,6 +1375,8 @@ function sceneHTML(c, idx, still){
 /* ---------- helpers ---------- */
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2400); }
 const SUPER_COST = 500;
+const SAVE_COST = 500;
+const savedCharacters = new Set();
 function fmtSt(n){ return n >= 1000 ? (Math.floor(n / 100) / 10).toString().replace(/\.0$/, "") + "K" : String(n); }
 /* stamina is kept in buckets so each source can show its own remaining amount and expiry */
 const DAY = 864e5;
@@ -1413,6 +1427,7 @@ function depthStyle(el, depth){
 }
 
 let signedIn = false;
+let loginCardAction = "like";
 const login = $("meetLogin");
 function requestDemoLogin(reason){
   login.returnValue = "";
@@ -1427,7 +1442,8 @@ login.addEventListener("close", () => {
   }
   if (onCard){
     resumeMeetVideo();
-    topEl()?.querySelector('[data-choice="like"]').focus({ preventScroll:true });
+    topEl()?.querySelector(`[data-choice="${loginCardAction}"]`)?.focus({ preventScroll:true });
+    loginCardAction = "like";
   }
 });
 function resumeMeetVideo(){
@@ -1446,15 +1462,16 @@ function makeCard(c){
     <div class="scrim"></div>
     <span class="stamp like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="stamp nope"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="stamp spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
     <div class="info">
-      <h2 class="name">${c.name}, ${c.age}</h2>
-      <p class="identity">${c.nation} · ${c.origin}</p>
+      <h2 class="name">${c.name}</h2>
+      <p class="identity">${c.nation} · ${c.age} · ${c.height} · ${c.zodiac} · ${c.mbti}</p>
       <div class="tags">${c.tags.slice(0,3).map(t => `<span class="tag">${t}</span>`).join("")}</div>
       <blockquote class="quote">“${c.tagline}”</blockquote>
-      <button class="more" aria-label="More about ${firstName(c)}" aria-expanded="false">More</button>
-      <div class="extra"><p>${c.height} · ${c.zodiac} · ${c.mbti}</p><p>${c.bio}</p><button class="super-choice" data-choice="spark">Super Like · 500 Stamina</button></div>
+      <button class="more" aria-label="More about ${firstName(c)}" aria-expanded="false" aria-controls="about-${c.id}">More</button>
+      <div class="extra" id="about-${c.id}" hidden><p>${c.origin}</p><p>${c.bio}</p></div>
     </div>
       <div class="actions">
         <button class="act pass" data-choice="nope" aria-label="Pass"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="act save" data-choice="save" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg><span class="save-price"><img alt="" src="assets/stamina.svg"><span>${SAVE_COST}</span></span></button>
         <button class="act like big" data-choice="like" aria-label="Like"><svg class="i f" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
       </div>`;
   el.querySelectorAll("[data-choice]").forEach(button => {
@@ -1464,7 +1481,13 @@ function makeCard(c){
     const open = el.querySelector(".info").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", open);
     e.currentTarget.textContent = open ? "Less" : "More";
+    e.currentTarget.setAttribute("aria-label", (open ? "Less about " : "More about ") + firstName(c));
+    el.querySelector(".extra").hidden = !open;
+    const video = el.querySelector(".photo.on video");
+    if (open) video?.pause();
+    else resumeMeetVideo();
   });
+  updateSaveButton(el);
   attach(el);
   el.querySelectorAll("video").forEach(v => v.addEventListener("ended", () => {
     if (el === topEl() && !storyPaused()) advance(el);
@@ -1587,13 +1610,36 @@ function setStamp(s, v){
   s.style.transform = `scale(${(.6 + .4 * v).toFixed(3)})`;
 }
 
+function updateSaveButton(card){
+  const saved = signedIn && savedCharacters.has(card.dataset.id);
+  const button = card.querySelector(".act.save");
+  const name = firstName(byId(card.dataset.id));
+  button.setAttribute("aria-pressed", String(saved));
+  button.setAttribute("aria-label", saved ? name + " saved" : `Save ${name} for ${SAVE_COST} stamina`);
+  button.querySelector(".save-price img").hidden = saved;
+  button.querySelector(".save-price span").textContent = saved ? "Saved" : SAVE_COST;
+}
+
 function decide(action, el = topEl()){
   if (!el || el !== topEl() || stage.querySelector(".gone") || login.open || $("modal").open) return;
   const c = byId(el.dataset.id);
   if (!signedIn){
     resetCard(el);
-    requestDemoLogin(`Sign in to choose ${firstName(c)} and save your matches.`);
+    loginCardAction = action === "save" ? "save" : "like";
+    requestDemoLogin(action === "save" ? `Sign in to save ${firstName(c)} to your favorites.` : `Sign in to choose ${firstName(c)} and save your matches.`);
     el.querySelector(".photo.on video")?.pause();
+    return;
+  }
+  if (action === "save"){
+    if (savedCharacters.has(c.id)) return;
+    if (!spendStamina(SAVE_COST)){
+      toast(`Saving requires ${SAVE_COST} stamina. Tap + to top up.`);
+      return;
+    }
+    savedCharacters.add(c.id);
+    updateSaveButton(el);
+    syncSavedFilter();
+    toast(`${firstName(c)} saved. Find them in Discover → Saved.`);
     return;
   }
   if (action === "spark"){
@@ -2023,7 +2069,9 @@ function updateDiscoverResults(){
   const list = discoverCast.filter(c => {
     const interests = interestsOf(c);
     const searchable = [c.name, c.short, c.nation, c.origin, ...interests].join(" ").toLowerCase();
-    return (selectedInterest === "All" || interests.includes(selectedInterest)) && terms.every(t => searchable.includes(t));
+    const included = selectedInterest === "Saved" ? signedIn && savedCharacters.has(c.id) :
+      selectedInterest === "All" || interests.includes(selectedInterest);
+    return included && terms.every(t => searchable.includes(t));
   });
   $("grid").innerHTML = list.map(c => `<button class="tile" data-id="${c.id}" aria-label="View ${esc(c.name)}’s profile">${sceneHTML(c, c.video ? 0 : 1, true)}<div class="t-info"><b>${esc(firstName(c))}</b><span>${esc(c.tags[0])}</span></div></button>`).join("");
   $("discoverEmpty").hidden = list.length > 0;
@@ -2033,7 +2081,23 @@ function updateDiscoverResults(){
 function renderDiscover(){
   if ($("chips").childElementCount) return;
   $("chips").innerHTML = discoverFilters.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  syncSavedFilter();
   selectInterest("All");
+}
+function syncSavedFilter(){
+  const chips = $("chips");
+  if (!chips.childElementCount) return;
+  const saved = chips.querySelector('[data-t="Saved"]');
+  if (signedIn && savedCharacters.size && !saved){
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.dataset.t = chip.textContent = "Saved";
+    chip.setAttribute("aria-pressed", "false");
+    chips.firstElementChild.after(chip);
+  } else if (!signedIn && saved){
+    saved.remove();
+    if (selectedInterest === "Saved") selectInterest("All");
+  } else if (selectedInterest === "Saved") updateDiscoverResults();
 }
 function selectInterest(tag){
   selectedInterest = tag;
@@ -2106,6 +2170,8 @@ function setPreviewAccount(state){
     savedAllowance = null;
   }
   $("app").classList.toggle("meet-signed-in", signedIn);
+  stage.querySelectorAll(".card").forEach(updateSaveButton);
+  syncSavedFilter();
   syncStamina();
   renderMe();
   const screen = document.querySelector(".screen.on").id.slice(2);
@@ -2620,7 +2686,7 @@ function gFace(card, size){
 function gCard(card, size, flipped, tag = true){
   const t = !tag ? "" : card.dup ? `<span class="gc-tag dup">+${G_HEART_DUP[card.rar]} ♥</span>` : `<span class="gc-tag">New</span>`;
   return `<div class="gc ${card.rar.toLowerCase()} ${size}${flipped ? " flip done" : ""}" data-id="${card.id}" role="button" tabindex="0" aria-label="${card.rar} card from ${esc(byId(card.cid).name)}">
-    <div class="gc-in"><div class="gc-back"><div class="gb"><img class="gb-mark" src="assets/awww-white.png" alt=""></div></div>
+    <div class="gc-in"><div class="gc-back"><div class="gb"><img class="gb-mark" src="assets/awww-magenta.png" alt=""></div></div>
     <div class="gc-face">${gFace(card, size)}<span class="gr-badge ${card.rar.toLowerCase()}">${card.rar}</span>${t}</div></div></div>`;
 }
 function gFlip(el){
