@@ -25,8 +25,8 @@
   --meet-primary: var(--action-primary);
   --meet-affection: var(--affection);
   --meet-tab-ink: var(--action-primary);
-  --meet-tag-border: #a777ed;
-  --meet-tag-fill: rgb(113 71 188 / 30%);
+  --meet-tag-border: var(--action-primary);
+  --meet-tag-fill: color-mix(in srgb, var(--action-primary) 30%, transparent);
   --meet-stamina: #f7a516;
   --nav-height: 66px;
   --nav-bottom: 16px;
