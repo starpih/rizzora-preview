@@ -25,7 +25,7 @@
   --meet-primary: var(--action-primary);
   --meet-affection: var(--affection);
   --nav-height: 66px;
-  --nav-bottom: max(16px, env(safe-area-inset-bottom));
+  --nav-bottom: 16px;
   --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 16px);
 }
 :root[data-theme="dark"] {
@@ -124,7 +124,7 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 #s-shop .memb:has(.m-prem) .btn { background:transparent; border:1px solid var(--line); color:inherit }
 #s-thread.chris-chat .voice.them .wave, #s-thread.chris-chat .voice.them .v-play { color:var(--voice-ink) }
 @media(max-width:350px),(max-height:600px) {
-  :root { --nav-height:58px; --nav-bottom:max(8px,env(safe-area-inset-bottom)) }
+  :root { --nav-height:58px; --nav-bottom:8px }
   .tabs { --nav-pad:6px; left:3%; right:3% }
   .tabs::before, .tabs .tab { height:44px }
 }
@@ -193,3 +193,43 @@ input[type="checkbox"] { accent-color:var(--action-primary) }
 .discover-empty p { margin:8px 0 20px }
 #discoverReset { padding:8px 0; background:none; border:0; color:var(--accent-text); font:inherit; font-weight:600 }
 @media (prefers-reduced-motion:reduce) { .search-lens, .search-cross { transition:none } }
+
+/* The app and its top-layer dialogs share one phone-sized viewport. */
+:root {
+  --view-height:100vh;
+  --view-top:0px;
+  --safe-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  --safe-height:calc(var(--view-height) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  --frame-width:var(--safe-width);
+  --frame-height:var(--safe-height);
+  --frame-left:calc(env(safe-area-inset-left,0px) + (var(--safe-width) - var(--frame-width)) / 2);
+  --frame-top:calc(var(--view-top) + env(safe-area-inset-top,0px) + (var(--safe-height) - var(--frame-height)) / 2);
+  --frame-radius:0px;
+}
+@supports (height:100dvh) { :root { --view-height:100dvh } }
+html,body { overflow:hidden; overscroll-behavior:none }
+html, #app, #app * { scrollbar-width:none }
+html::-webkit-scrollbar, #app::-webkit-scrollbar, #app *::-webkit-scrollbar { display:none }
+#app, #gx {
+  position:fixed; inset:var(--frame-top) auto auto var(--frame-left); margin:0;
+  width:var(--frame-width); height:var(--frame-height); max-width:none; max-height:none;
+  border-radius:var(--frame-radius);
+}
+#app:has(dialog[open])::after {
+  content:""; position:absolute; inset:0; z-index:100; background:rgba(18,12,27,.65);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+#app dialog::backdrop { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none }
+#meetLogin, #modal {
+  position:fixed; inset:auto; top:calc(var(--frame-top) + var(--frame-height) / 2);
+  left:calc(var(--frame-left) + var(--frame-width) / 2); transform:translate(-50%,-50%); margin:0;
+  width:min(380px,calc(var(--frame-width) - 32px)); max-height:calc(var(--frame-height) - 24px);
+  overflow-y:auto; overscroll-behavior:contain;
+}
+#modal .m-box { margin-block:auto }
+.pr-hero { height:min(calc(var(--frame-height) * .54),440px) }
+@media (min-width:700px) and (pointer:fine), (min-width:700px) and (min-height:500px) {
+  :root { --frame-width:412px; --frame-height:min(732px,calc(var(--safe-height) - 32px)); --frame-radius:24px }
+  body { background:color-mix(in srgb,var(--page) 87%,var(--text)) }
+  #app { box-shadow:0 8px 36px #100a182b }
+}

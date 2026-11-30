@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Awww — meet your AI companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,6 @@
   --bar:#FFFFFF; --cta-bg:#EA4EB8; --cta-ink:#FFFFFF; --ck-bg:rgba(234,78,184,.16); --ck-fg:#EA4EB8; --lead:#5E4B59;
   color-scheme: light;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -942,13 +940,13 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 .chris-chat .reply-options{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
 .chris-chat .reply-options span{flex-basis:100%;font-size:12px}
 .reply-option{border-radius:99px;border:1px solid var(--line);background:var(--chat-in);color:var(--text);padding:6px 10px;font-size:12px}
-#s-thread.chris-chat .composer{bottom:0;background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+#s-thread.chris-chat .composer{bottom:0;background:color-mix(in srgb,var(--bg) 50%,transparent);padding:10px 12px}
 #s-thread.chris-chat .composer input{min-width:0;background:color-mix(in srgb,var(--surface) 42%,transparent);border:1px solid var(--line);color:var(--text)}
 #s-thread.chris-chat .composer input:focus{outline:0;border-color:var(--meet-primary)}
 #s-thread.chris-chat .composer input::placeholder{color:var(--muted)}
 .chris-chat .send{background:var(--meet-primary);color:white}
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=000ca7ccdd">
+<link rel="stylesheet" href="assets/android-ui.css?v=0986bdb02f">
 </head>
 <body>
 <template id="chrisTools">
@@ -1312,6 +1310,20 @@ const firstName = c => c.short || c.name.split(" ")[0];
 const byId = id => CHARACTERS.find(c => c.id === id);
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Some mobile browsers resize only the visual viewport when the keyboard opens.
+if (window.visualViewport){
+  const viewport = window.visualViewport;
+  const syncViewport = () => {
+    if (viewport.scale !== 1) return;
+    const style = document.documentElement.style;
+    style.setProperty("--view-height", viewport.height + "px");
+    style.setProperty("--view-top", viewport.offsetTop + "px");
+  };
+  viewport.addEventListener("resize", syncViewport);
+  viewport.addEventListener("scroll", syncViewport);
+  syncViewport();
+}
 
 const isReal = c => !!c.avatar;
 const freshQueue = () => [...CHARACTERS.filter(isReal), ...CHARACTERS.filter(c => !isReal(c))].map(c => c.id);
