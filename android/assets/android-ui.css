@@ -111,9 +111,12 @@
 .btn:is(.amber,.premium):active, .pr-chat:active { background:var(--action-pressed) }
 .btn.line { border-color:var(--line) }
 .btn:focus-visible, .tab:focus-visible, input:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px }
-/* Automatic focus transfers keep their accessibility behavior without a pointer-mode ring. */
+/* Automatic transfers stay neutral, including dialogs opened after a keyboard swipe. */
 html[data-focus-mode="pointer"] :focus,
-html[data-focus-mode="pointer"] .sw input:focus + i { outline:none !important }
+html[data-focus-mode="pointer"] .sw input:focus + i,
+html [data-auto-focus]:focus,
+html .sw input[data-auto-focus]:focus + i { outline:none !important }
+html .chat-menu button[data-auto-focus]:focus:not(:hover) { background:none }
 input[type="checkbox"] { accent-color:var(--action-primary) }
 .chip { padding:5px 12px; font-size:13px }
 .plan.on, .pk.on { border-color:var(--action-primary); box-shadow:0 0 0 1px var(--action-primary) }

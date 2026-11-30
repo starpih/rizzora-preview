@@ -982,7 +982,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   #s-thread .th-head{padding-inline:8px}
 }
 </style>
-<link rel="stylesheet" href="assets/android-ui.css?v=4383598b15">
+<link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
 </head>
 <body>
@@ -1289,7 +1289,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
   <div class="toast" id="toast" role="status"></div>
 </div>
 
-<script src="assets/focus-mode.js?v=1942bdb0c8"></script>
+<script src="assets/focus-mode.js?v=21191b7421"></script>
 <script src="assets/relationship.js?v=c61d7f4d74"></script>
 <script>
 const CHARACTERS = [
@@ -1465,18 +1465,25 @@ function depthStyle(el, depth){
 
 let signedIn = false;
 let loginCardAction = "like";
+let loginContinuation = null, loginCancellation = null;
 const login = $("meetLogin");
-function requestDemoLogin(reason){
+function requestDemoLogin(reason, onSignIn = null, onCancel = null){
+  loginContinuation = onSignIn;
+  loginCancellation = onCancel;
   login.returnValue = "";
   $("loginReason").textContent = reason;
   login.showModal();
 }
 login.addEventListener("close", () => {
+  const continuation = loginContinuation, cancellation = loginCancellation;
+  loginContinuation = loginCancellation = null;
   const onCard = $("s-meet").classList.contains("on");
   if (login.returnValue === "signin"){
     setPreviewAccount(premium ? "premium" : "free");
     toast(onCard ? "Signed in. You're back at your card." : "Signed in.");
+    if (continuation){ continuation(); return; }
   }
+  else if (cancellation){ cancellation(); return; }
   if (onCard){
     resumeMeetVideo();
     $("meetActions").querySelector(`[data-choice="${loginCardAction}"]`)?.focus({ preventScroll:true });
@@ -1884,8 +1891,10 @@ function msgHTML(m, i, arr, c, day){
 }
 
 let rec = null;
-function openThread(id){
+let threadReturnTo = null;
+function openThread(id, returnTo = null){
   if (!signedIn){ show("chats"); return; }
+  threadReturnTo = returnTo;
   activeThread = id;
   const c = byId(id), m = matches.find(x => x.id === id), first = firstName(c);
   m.unread = 0; m.nextPush = Infinity; syncChatBadge();
@@ -1925,7 +1934,8 @@ function openThread(id){
     $("msgIn").value = suggestion.textContent;
     $("msgIn").focus({preventScroll:true});
   };
-  $("back").onclick = () => show("chats");
+  $("back").setAttribute("aria-label", returnTo?.from === "discover" ? "Back to Explore" : "Back to chats");
+  $("back").onclick = () => returnTo?.from === "discover" ? history.back() : show("chats");
   $("thAva").onclick = () => openProfile(id);
   if (hasMoments){
     $("thAva").title = `View Chris’s profile · ${Math.round(remaining)}% stamina`;
@@ -2130,7 +2140,7 @@ function updateDiscoverResults(){
       selectedInterest === "All" || interests.includes(selectedInterest);
     return included && terms.every(t => searchable.includes(t));
   });
-  $("grid").innerHTML = list.map(c => `<button class="tile" data-id="${c.id}" aria-label="View ${esc(c.name)}’s profile">${sceneHTML(c, c.video ? 0 : 1, true)}<div class="t-info"><b>${esc(firstName(c))}</b><span>${esc(c.tags[0])}</span></div></button>`).join("");
+  $("grid").innerHTML = list.map(c => `<button class="tile" data-id="${c.id}" aria-label="Chat with ${esc(c.name)}">${sceneHTML(c, c.video ? 0 : 1, true)}<div class="t-info"><b>${esc(firstName(c))}</b><span>${esc(c.tags[0])}</span></div></button>`).join("");
   $("discoverEmpty").hidden = list.length > 0;
   $("discoverToggle").classList.toggle("has-query", terms.length > 0);
   $("discoverList").scrollTop = 0;
@@ -2165,10 +2175,11 @@ function selectInterest(tag){
   }
   updateDiscoverResults();
 }
-function setDiscoverSearch(open){
+function setDiscoverSearch(open, focus = true){
   $("discoverSearch").hidden = !open;
   $("discoverToggle").setAttribute("aria-expanded", open);
   $("discoverToggle").setAttribute("aria-label", open ? "Close and clear search" : "Search Explore");
+  if (!focus) return;
   if (open) $("discoverQuery").focus({preventScroll:true});
   else if (document.activeElement === $("discoverQuery")) $("discoverToggle").focus({preventScroll:true});
 }
@@ -2182,7 +2193,35 @@ $("discoverQuery").onkeydown = e => {
   if (e.key === "Escape"){ e.preventDefault(); $("discoverToggle").click(); $("discoverToggle").focus({preventScroll:true}); }
 };
 $("chips").onclick = e => { const chip = e.target.closest("[data-t]"); if (chip) selectInterest(chip.dataset.t); };
-$("grid").onclick = e => { const card = e.target.closest(".tile"); if (card) openProfile(card.dataset.id, "discover"); };
+function captureExploreState(){
+  return { query:$("discoverQuery").value, interest:selectedInterest, searchOpen:!$("discoverSearch").hidden,
+    top:$("discoverList").scrollTop, chipLeft:$("chips").scrollLeft };
+}
+function restoreExploreState(state){
+  show("discover");
+  $("discoverQuery").value = state.query;
+  selectInterest(state.interest === "Saved" && !signedIn ? "All" : state.interest);
+  setDiscoverSearch(state.searchOpen, false);
+  $("discoverList").scrollTop = state.top;
+  discoverScrollTop = $("discoverList").scrollTop;
+  $("chips").scrollLeft = state.chipLeft;
+  $("grid").querySelector(`[data-id="${state.id}"]`)?.focus({preventScroll:true});
+}
+function openExploreChat(id, state = captureExploreState(), push = true){
+  const c = byId(id);
+  if (!c) return;
+  if (!signedIn){
+    requestDemoLogin(`Sign in to chat with ${firstName(c)}.`,
+      () => openExploreChat(id, state, push),
+      () => push ? restoreExploreState({...state,id}) : history.back());
+    return;
+  }
+  if (!matches.some(m => m.id === id)) matches.unshift(seedThread(c));
+  const returnTo = {...state, id, from:"discover"};
+  if (push) history.pushState({exploreChat:returnTo}, "");
+  openThread(id, returnTo);
+}
+$("grid").onclick = e => { const card = e.target.closest(".tile"); if (card) openExploreChat(card.dataset.id); };
 $("discoverReset").onclick = () => {
   $("discoverQuery").value = "";
   selectInterest("All");
@@ -2496,6 +2535,17 @@ function returnFromProfile(){
 }
 window.addEventListener("popstate", event => {
   if (profileReading){ returnFromProfile(); return; }
+  if (event.state?.exploreChat){
+    const state = event.state.exploreChat;
+    openExploreChat(state.id, state, false);
+    return;
+  }
+  if (threadReturnTo?.from === "discover" && !event.state?.companionProfile){
+    const state = threadReturnTo;
+    threadReturnTo = null;
+    restoreExploreState(state);
+    return;
+  }
   const id = event.state?.companionProfile;
   const from = event.state?.from || "thread";
   if (byId(id) && ((from === "discover" && $("s-discover").classList.contains("on")) ||
@@ -2802,7 +2852,7 @@ function gReveal(cards){
   };
   if (messageCard) $("gxMessage").onclick = () => {
     gClose();
-    openThread(messageCard.cid);
+    openThread(messageCard.cid, messageCard.cid === momentsChat ? momentsChatReturn : null);
     const links = $("msgs").querySelectorAll(`[data-moment="${messageCard.id}"]`);
     links[links.length - 1]?.scrollIntoView({block:"center"});
   };
@@ -2866,8 +2916,10 @@ function gExchange(card){
   toast(`Exchanged ♥ ${cost.toLocaleString("en-US")} for a ${card.rar} card.`);
 }
 let momentsChat = null;
+let momentsChatReturn = null;
 function openGacha(from){
   momentsChat = from === "thread" ? activeThread : null;
+  momentsChatReturn = momentsChat ? threadReturnTo : null;
   gBackTo = from;
   $("gBack").setAttribute("aria-label", momentsChat ? "Back to chat with " + firstName(byId(momentsChat)) : "Back to Play");
   renderGacha();
@@ -2876,7 +2928,7 @@ function openGacha(from){
 function openAlbum(from){ aBackTo = from; renderAlbum(); show("album"); }
 $("gDraw1").onclick = () => gDraw(1);
 $("gDraw10").onclick = () => gDraw(10);
-$("gBack").onclick = () => momentsChat ? openThread(momentsChat) : show(gBackTo);
+$("gBack").onclick = () => momentsChat ? openThread(momentsChat, momentsChatReturn) : show(gBackTo);
 $("aBack").onclick = () => { if (aBackTo === "gacha") renderGacha(); show(aBackTo); };
 $("gAlbumLink").onclick = () => openAlbum("gacha");
 $("gOdds").onclick = () => { const r = $("gRules"), open = r.hidden; r.hidden = !open; $("gOdds").setAttribute("aria-expanded", open); };
