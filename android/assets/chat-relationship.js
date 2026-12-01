@@ -77,7 +77,7 @@ function heartAward(cid, action, options={}, anchor=null) {
 function bindRelationshipHeader(cid) {
   $('relationshipButton').onclick = () => openRelationshipDrawer(cid);
   $('thMore').onclick = () => openChatMenu(cid);
-  $('thCrown').onclick = () => show('plans');
+  $('thCrown').onclick = () => show('shop');
   const pending = pendingHeartGains.get(cid)||0;
   pendingHeartGains.delete(cid);
   const visit = relationships.award(cid,'visit');

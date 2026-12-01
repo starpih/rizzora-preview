@@ -62,7 +62,7 @@
   }
   function render(){
     const vip = signedIn && !!premium;
-    $('meMembership').innerHTML = vip ? '<img src="assets/premium-crown.svg" alt="">Premium' : 'Free Plan';
+    $('meMembership').innerHTML = vip ? '<img src="assets/premium-crown.svg" alt="">Premium' : 'Free plan';
     $('meMembership').classList.toggle('vip',vip);
     $('meMembership').setAttribute('aria-label',vip?'View your Premium plan':'Upgrade to Premium');
     if (!signedIn){ cameras.companions={x:0,y:0,z:.85};cameras.self={x:0,y:0,z:.85}; view='companions'; selectedTrait=null; activeBond=null; preview=false; }
@@ -247,7 +247,7 @@
   $('traitOrbits').onclick=event=>{const el=event.target.closest('[data-trait]');if(!el)return;selectedTrait=selectedTrait===el.dataset.trait?null:el.dataset.trait;paintTraits();$('traitOrbits').querySelector(`[data-trait="${el.dataset.trait}"]`)?.focus({preventScroll:true});};
   $('starlightPreview').onclick=()=>{preview=!preview;render();};
   $('universeExplore').onclick=()=>{meetMode='discover';show('discover');};
-  $('meMembership').onclick=()=>show('plans');
+  $('meMembership').onclick=()=>show(premium?'plans':'shop');
   $('chapterTrack').onclick=event=>{const el=event.target.closest('[data-chapter]');if(!el)return;chapter=+el.dataset.chapter;const left=$('chapterTrack').scrollLeft;paintChapters();$('chapterTrack').scrollLeft=left;$('chapterTrack').querySelector(`[data-chapter="${chapter}"]`).focus({preventScroll:true});};
   window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='me'){++transitionToken;busy=false;stopGestures();world.getAnimations().forEach(a=>a.cancel());}else applyCamera();},
     setTraitScores(next){for(const k of keys)scores[k]=Number.isFinite(next[k])?Math.min(100,Math.max(0,next[k])):null;preview=false;render();}};
