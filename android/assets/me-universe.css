@@ -147,28 +147,38 @@
 #s-me .me-membership { min-height:24px; padding:3px 11px; font-size:11px; font-weight:600 }
 .me-upgrade { display:flex; justify-content:center; align-items:center; gap:9px; width:100%; min-height:44px; margin:0 0 16px; padding:8px 16px; border:0; border-radius:99px; background:linear-gradient(108deg,#c99b4d 0%,#efca7e 28%,#ffe8ae 55%,#d8a957 100%); color:#39260e; box-shadow:inset 0 1px 0 #fff1bf91,0 5px 16px #1c140f42; font:inherit; font-size:13px; font-weight:700 }
 .me-upgrade img { width:18px; height:18px; object-fit:contain; filter:brightness(0); opacity:.8 }
-.universe-preview { display:block; width:100%; padding:12px 14px; overflow:hidden; text-align:left; border:0; border-radius:21px; color:var(--universe-light); background:radial-gradient(ellipse at 30% 60%,#32254d 0%,transparent 66%),radial-gradient(ellipse at 86% 30%,#233750 0%,transparent 65%),var(--universe-space); font:inherit }
+.universe-preview { display:block; width:100%; padding:12px 14px; overflow:hidden; text-align:left; border:0; border-radius:21px; color:var(--universe-light); background:radial-gradient(ellipse at 35% 65%,#302547 0%,transparent 66%),radial-gradient(ellipse at 83% 27%,#1c324b 0%,transparent 61%),linear-gradient(152deg,#101020,#090b19 60%,#0b0e1c); font:inherit }
 .universe-preview:focus-visible,.me-upgrade:focus-visible { outline:2px solid var(--accent-text); outline-offset:3px }
 .universe-preview-heading { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700 }
 .universe-preview-heading svg { width:18px; height:18px; color:#d3c3ee }
 .universe-preview-map { display:block; position:relative; height:108px; color:#b8a3dd; overflow:hidden; pointer-events:none; isolation:isolate }
-.universe-preview-map>svg { position:absolute; inset:0; width:100%; height:100%; opacity:.45 }
-.universe-preview-map::before { content:""; position:absolute; z-index:-1; inset:8% 13%; background:radial-gradient(ellipse,#a17edf48,transparent 67%); animation:previewGlow 5.8s ease-in-out infinite alternate }
-.universe-preview-map .preview-node { animation:previewDrift var(--preview-cycle,5.2s) ease-in-out var(--preview-delay,0s) infinite alternate }
-.universe-preview-map .at-1 { --preview-delay:-2.1s; --preview-cycle:6.3s }
-.universe-preview-map .at-2 { --preview-delay:-3.4s; --preview-cycle:5.8s }
-@keyframes previewGlow { from { opacity:.35; transform:scale(.94) } to { opacity:.85; transform:scale(1.08) } }
-@keyframes previewDrift { from { transform:translate(-50%,calc(-50% - 3px)) } to { transform:translate(-50%,calc(-50% + 3px)) } }
-#s-me:not(.on) .universe-preview-map :is(.preview-node),#s-me:not(.on) .universe-preview-map::before { animation-play-state:paused }
-@media(prefers-reduced-motion:reduce) {
- .universe-preview-map::before,.universe-preview-map .preview-node { animation:none }
+.universe-preview-map>svg { position:absolute; inset:0; width:100%; height:100% }
+.universe-preview-map::before { content:""; position:absolute; z-index:-1; inset:8% 12%; background:radial-gradient(ellipse,#9c76dc4a,transparent 67%); animation:previewGlow 8s ease-in-out infinite alternate }
+.preview-starfield { color:#e0dbfa; opacity:.88 }
+.preview-orbits { color:#b3afec; stroke-width:.68; stroke-opacity:.52; filter:drop-shadow(0 0 2px #aaa0efb3) drop-shadow(0 0 5px #8777c682) }
+.preview-orbits ellipse:first-child { stroke-opacity:.78 }
+.preview-orbits ellipse:last-child { stroke-opacity:.34 }
+.preview-stars-bright { color:#e7d9ff; filter:drop-shadow(0 0 2px #d1b4ff); opacity:.62; animation:previewTwinkle 6.5s ease-in-out infinite alternate }
+.universe-preview-map :is(.preview-avatar,.preview-node) { animation:previewDrift var(--preview-cycle,6.4s) ease-in-out var(--preview-delay,-1s) infinite alternate }
+.universe-preview-map .preview-avatar { --preview-float:2px; --preview-side:1px; --preview-cycle:7.6s; --preview-delay:-2.8s }
+.universe-preview-map .at-1 { --preview-delay:-3.1s; --preview-cycle:8.1s; --preview-side:-3px }
+.universe-preview-map .at-2 { --preview-delay:-5.2s; --preview-cycle:7.3s; --preview-float:5px }
+@keyframes previewGlow { from { opacity:.55; transform:scale(.96) } to { opacity:.89; transform:scale(1.06) } }
+@keyframes previewTwinkle { from { opacity:.32 } to { opacity:.8 } }
+@keyframes previewDrift {
+ from { transform:translate(calc(-50% - var(--preview-side,2px)),calc(-50% + var(--preview-float,4px))) }
+ to { transform:translate(calc(-50% + var(--preview-side,2px)),calc(-50% - var(--preview-float,4px))) }
 }
-#s-me .preview-avatar,.preview-node { position:absolute; width:29px; height:29px; border-radius:50%; object-fit:cover; transform:translate(-50%,-50%); box-shadow:0 0 0 1px #fff4,0 0 16px #ab8ce052 }
-#s-me .preview-avatar { top:50%; left:50%; width:35px; height:35px; font-family:inherit; font-size:15px; background-color:var(--universe-violet) }
-.preview-node.at-0 { left:24%; top:60% }
-.preview-node.at-1 { left:70%; top:20% }
-.preview-node.at-2 { left:78%; top:59% }
-span.preview-node { display:grid; place-items:center; width:17px; height:17px; background:#242138; color:#c9b8e5 }
+#s-me:not(.on) .universe-preview-map :is(.preview-avatar,.preview-node,.preview-stars-bright),#s-me:not(.on) .universe-preview-map::before { animation-play-state:paused }
+@media(prefers-reduced-motion:reduce) {
+ .universe-preview-map::before,.universe-preview-map :is(.preview-avatar,.preview-node,.preview-stars-bright) { animation:none }
+}
+#s-me .preview-avatar,.preview-node { position:absolute; width:29px; height:29px; border-radius:50%; object-fit:cover; transform:translate(-50%,-50%); box-shadow:inset 0 0 0 1px #f2e4ff2e,0 0 0 1px #e5d8ff47,0 0 11px #b196f46b,0 5px 12px #0906159e }
+#s-me .preview-avatar { top:50%; left:50%; width:35px; height:35px; font-family:inherit; font-size:15px; background:radial-gradient(circle at 28% 18%,#a996e6,#6f59b6 70%); color:#fff0ff }
+.preview-node.at-0 { left:24%; top:59% }
+.preview-node.at-1 { left:70%; top:25% }
+.preview-node.at-2 { left:78%; top:61% }
+span.preview-node { display:grid; place-items:center; width:15px; height:15px; background:#272039; color:#c9b8e5; box-shadow:0 0 0 1px #e5d8ff2f,0 0 12px #ab8dea63 }
 .preview-node svg { width:8px; height:8px }
 .universe-preview-caption { display:block; color:#d0c3e5; font-size:11px; line-height:1.4 }
 #s-me .me-chapters { margin-top:20px }
@@ -182,19 +192,30 @@ span.preview-node { display:grid; place-items:center; width:17px; height:17px; b
 #s-me .chapter-panel { padding:12px 0 0 }
 #s-me .chapter-panel h3 { margin-bottom:5px; font-size:15px }
 #s-me .chapter-panel p { font-size:12px }
-#s-universe { isolation:isolate; overflow:hidden; background:var(--universe-space); color:var(--universe-light); --sky-inset:16px }
-.universe-page-head { position:absolute; z-index:4; inset:0 0 auto; display:flex; align-items:center; gap:10px; padding:max(10px,env(safe-area-inset-top)) var(--sky-inset) 14px; background:linear-gradient(#080913de,transparent); pointer-events:none }
-.universe-page-head .back { width:44px; height:44px; flex:none; color:var(--universe-light); background:#121322a6; border-radius:50%; pointer-events:auto }
+#s-universe { isolation:isolate; overflow:hidden; background:#060814; color:var(--universe-light); --sky-inset:16px }
+#s-universe .nebula::before { inset:0; z-index:-2; opacity:1; transform:none; animation:none;
+ background:radial-gradient(ellipse at 66% 48%,#28254a54,transparent 52%),radial-gradient(ellipse at 14% 27%,#20385d76,transparent 47%),radial-gradient(ellipse at 92% 68%,#34315d48,transparent 44%),radial-gradient(ellipse at 75% 0%,#18234273,transparent 38%),linear-gradient(151deg,#050713,#0a1021 51%,#070916 88%) }
+#s-universe .nebula::after { inset:0; z-index:-1; opacity:.93; filter:none; transform:none; animation:none;
+ background:url("universe-deep-field.svg") center / cover no-repeat }
+#s-universe .nebula-world { background:radial-gradient(ellipse 280px 240px at center,#8c6bbd1d,transparent 74%) }
+#s-universe .nebula-dust { opacity:.8 }
+#s-universe .nebula-rings { stroke:#abb4ee; stroke-opacity:.17; stroke-width:.9; filter:drop-shadow(0 0 2px #98a8ed62) }
+#s-universe .nebula-rings circle:nth-child(n+6) { opacity:.55 }
+#s-universe .nebula-self-avatar { background:radial-gradient(circle at 30% 20%,#b097f0,#624caa 73%); color:#fff1ff; border-color:#e6d7ff92; box-shadow:0 0 0 4px #ae96e018,0 0 30px #967aca6b }
+#s-universe .companion-orbit img { box-shadow:0 0 0 1px #ddd8ff62,0 0 17px #ab96e454,0 6px 16px #020410b9 }
+.universe-page-head { position:absolute; z-index:4; inset:0 0 auto; display:flex; align-items:center; gap:10px; padding:max(10px,env(safe-area-inset-top)) var(--sky-inset) 14px; background:linear-gradient(#050713e0,#05071336 72%,transparent); pointer-events:none }
+.universe-page-head .back { width:44px; height:44px; flex:none; color:var(--universe-light); background:#141a2dba; border-radius:50%; pointer-events:auto }
 .universe-page-head h1 { margin:0; color:var(--universe-light); font-size:21px }
 .universe-page-content { position:absolute; inset:0 }
 #s-universe .nebula { position:absolute; inset:0; width:100%; height:100%; border-radius:0; background:transparent }
 #s-universe .nebula-viewport { inset:0 }
 #s-universe .nebula-heading { top:max(63px,calc(env(safe-area-inset-top) + 53px)); left:var(--sky-inset); right:var(--sky-inset) }
+#s-universe .nebula-heading h2 { color:#c1c5e3; letter-spacing:.21em }
 #s-universe #nebulaBack { top:-12px; left:0 }
-#s-universe .nebula-controls { z-index:3; left:var(--sky-inset); right:var(--sky-inset); bottom:max(10px,env(safe-area-inset-bottom)); height:48px; padding-inline:4px; border-radius:17px; background:#121322ed }
+#s-universe .nebula-controls { z-index:3; left:var(--sky-inset); right:var(--sky-inset); bottom:max(10px,env(safe-area-inset-bottom)); height:48px; padding-inline:4px; border-radius:17px; background:#13192ee0; border:1px solid #9fa9e126; box-shadow:0 8px 28px #030411a0 }
 #s-universe .universe-empty { bottom:calc(max(10px,env(safe-area-inset-bottom)) + 120px); z-index:1; pointer-events:none }
 #s-universe .universe-empty button { pointer-events:auto }
-#s-universe .nebula-meta { position:absolute; z-index:2; inset:auto var(--sky-inset) calc(max(10px,env(safe-area-inset-bottom)) + 55px); min-height:0; padding:6px 2px; gap:4px; pointer-events:none; background:#08091380; border-radius:12px }
+#s-universe .nebula-meta { position:absolute; z-index:2; inset:auto var(--sky-inset) calc(max(10px,env(safe-area-inset-bottom)) + 55px); min-height:0; padding:6px 2px; gap:4px; pointer-events:none; background:linear-gradient(90deg,transparent,#070b19aa 20%,#070b19aa 80%,transparent); border-radius:12px }
 #s-universe .nebula-meta p { color:var(--universe-muted) }
 #s-universe #starlightPreview { min-height:28px; color:#e2caff; pointer-events:auto }
 #s-universe .trait-insight { position:absolute; z-index:3; inset:auto var(--sky-inset) calc(max(10px,env(safe-area-inset-bottom)) + 133px); max-height:min(35%,215px); overflow:auto; overscroll-behavior:contain; margin:0; padding:13px 16px; background:#19192bef; color:var(--universe-light) }

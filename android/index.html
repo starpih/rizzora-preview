@@ -984,7 +984,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 </style>
 <link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
-<link rel="stylesheet" href="assets/me-universe.css?v=me-profile-v3">
+<link rel="stylesheet" href="assets/me-universe.css?v=me-starlight-v2">
 <link rel="stylesheet" href="assets/account-commerce.css?v=552e91e087">
 <link rel="stylesheet" href="assets/auth-entry.css?v=4b5156eec9">
 </head>
@@ -1101,7 +1101,25 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         <button type="button" class="universe-preview" id="universeOpen" aria-controls="s-universe">
           <span class="universe-preview-heading">My Universe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
           <span class="universe-preview-map" aria-hidden="true">
-            <svg viewBox="0 0 340 112" preserveAspectRatio="none"><g transform="rotate(-12 170 56)" fill="none" stroke="currentColor"><ellipse cx="170" cy="56" rx="42" ry="21"/><ellipse cx="170" cy="56" rx="76" ry="35" stroke-dasharray="4 5"/><ellipse cx="170" cy="56" rx="113" ry="50"/><ellipse cx="170" cy="56" rx="151" ry="65" stroke-dasharray="4 7"/></g></svg>
+            <svg viewBox="0 0 340 112" preserveAspectRatio="none" focusable="false">
+              <g class="preview-starfield" fill="currentColor">
+                <circle cx="9.2" cy="9.5" r="0.58" opacity="0.32"/><circle cx="45" cy="9.8" r="0.65" opacity="0.4"/><circle cx="74.6" cy="17.5" r="0.58" opacity="0.5"/><circle cx="92.4" cy="19.8" r="0.46" opacity="0.32"/><circle cx="116.2" cy="5.9" r="0.58" opacity="0.5"/><circle cx="140.4" cy="6.4" r="0.58" opacity="0.67"/><circle cx="165" cy="19.8" r="0.5" opacity="0.24"/><circle cx="196.6" cy="21.4" r="0.58" opacity="0.5"/><circle cx="224.4" cy="15.1" r="0.46" opacity="0.67"/><circle cx="252" cy="24.3" r="0.38" opacity="0.67"/><circle cx="272.1" cy="21.7" r="0.46" opacity="0.58"/><circle cx="296.1" cy="15" r="0.38" opacity="0.24"/><circle cx="320.5" cy="13.2" r="0.38" opacity="0.24"/>
+                <circle cx="6" cy="51.1" r="0.65" opacity="0.58"/><circle cx="37" cy="34.2" r="0.74" opacity="0.5"/><circle cx="70" cy="35.2" r="0.46" opacity="0.32"/><circle cx="95.6" cy="39.3" r="0.58" opacity="0.32"/><circle cx="126.6" cy="37.1" r="0.65" opacity="0.32"/><circle cx="137.7" cy="42.5" r="0.65" opacity="0.24"/><circle cx="167.5" cy="34.1" r="0.65" opacity="0.4"/><circle cx="196.9" cy="49.2" r="0.46" opacity="0.24"/><circle cx="228.1" cy="45.9" r="0.74" opacity="0.4"/><circle cx="249.4" cy="36.2" r="0.5" opacity="0.5"/><circle cx="278.9" cy="49.1" r="0.38" opacity="0.32"/><circle cx="303.6" cy="36.8" r="0.74" opacity="0.5"/><circle cx="318.9" cy="51.1" r="0.38" opacity="0.4"/>
+                <circle cx="21.9" cy="68.5" r="0.5" opacity="0.24"/><circle cx="35.9" cy="61.3" r="0.5" opacity="0.67"/><circle cx="70.3" cy="58.8" r="0.74" opacity="0.4"/><circle cx="88.4" cy="72.9" r="0.46" opacity="0.5"/><circle cx="111.9" cy="66.9" r="0.38" opacity="0.24"/><circle cx="140.8" cy="59.4" r="0.5" opacity="0.24"/><circle cx="169.9" cy="73.7" r="0.38" opacity="0.67"/><circle cx="187.1" cy="60.1" r="0.58" opacity="0.32"/><circle cx="219.7" cy="60.8" r="0.74" opacity="0.67"/><circle cx="253.3" cy="69.5" r="0.38" opacity="0.58"/><circle cx="282.5" cy="60.1" r="0.46" opacity="0.67"/><circle cx="307.4" cy="76.3" r="0.5" opacity="0.4"/><circle cx="323.6" cy="78.9" r="0.74" opacity="0.5"/>
+                <circle cx="20.2" cy="93.7" r="0.65" opacity="0.5"/><circle cx="35.8" cy="94.6" r="0.65" opacity="0.5"/><circle cx="62.2" cy="103.2" r="0.46" opacity="0.67"/><circle cx="94.1" cy="105.3" r="0.58" opacity="0.58"/><circle cx="126.3" cy="88.4" r="0.5" opacity="0.5"/><circle cx="146.9" cy="98.1" r="0.58" opacity="0.4"/><circle cx="177.2" cy="102.4" r="0.58" opacity="0.58"/><circle cx="204.4" cy="95.8" r="0.65" opacity="0.58"/><circle cx="215.2" cy="99.6" r="0.5" opacity="0.5"/><circle cx="246.1" cy="106" r="0.65" opacity="0.4"/><circle cx="273.9" cy="95.9" r="0.46" opacity="0.5"/><circle cx="294.4" cy="94.7" r="0.38" opacity="0.4"/><circle cx="333.4" cy="103.6" r="0.65" opacity="0.5"/>
+              </g>
+              <g class="preview-orbits" transform="rotate(-12 170 56)" fill="none" stroke="currentColor">
+                <ellipse cx="170" cy="56" rx="42" ry="21"/>
+                <ellipse cx="170" cy="56" rx="76" ry="35" stroke-dasharray="3 6"/>
+                <ellipse cx="170" cy="56" rx="113" ry="50"/>
+                <ellipse cx="170" cy="56" rx="151" ry="65" stroke-dasharray="3 8"/>
+              </g>
+              <g class="preview-stars-bright" fill="currentColor">
+                <path d="M32 20l.65 2.35L35 23l-2.35.65L32 26l-.65-2.35L29 23l2.35-.65Z"/>
+                <path d="M307 76l.65 2.35 2.35.65-2.35.65L307 82l-.65-2.35-2.35-.65 2.35-.65Z"/>
+                <path d="M181 8l.5 1.5 1.5.5-1.5.5L181 12l-.5-1.5-1.5-.5 1.5-.5Z"/>
+              </g>
+            </svg>
             <span class="acct-ava preview-avatar">X</span><span id="universePreviewNodes"></span>
           </span>
           <span id="universePreviewCaption" class="universe-preview-caption">A space for your connections</span>
