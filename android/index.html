@@ -985,7 +985,8 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
 <link rel="stylesheet" href="assets/me-universe.css?v=277785c372">
-<link rel="stylesheet" href="assets/account-commerce.css?v=4871362012">
+<link rel="stylesheet" href="assets/account-commerce.css?v=552e91e087">
+<link rel="stylesheet" href="assets/auth-entry.css?v=aa7d21d7a8">
 </head>
 <body>
 <template id="chrisTools">
@@ -1017,17 +1018,36 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 
   <div class="screens">
     <section class="screen on" id="s-auth" aria-label="Sign in or create account">
-      <img class="auth-brand" src="assets/awww-purple-pink.png" alt="awww!">
-      <h1 class="auth-title">Your story starts here.</h1>
-      <p class="auth-lead" id="authLead">Sign in to meet your companions.</p>
-      <div class="auth-switch" role="group" aria-label="Account access"><button type="button" data-auth="signin" aria-pressed="true">Sign in</button><button type="button" data-auth="register" aria-pressed="false">Create account</button></div>
-      <form id="authForm">
-        <label class="auth-field">Email<input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="off"></label>
-        <label class="auth-field">Password<input id="authPassword" type="password" required minlength="6" placeholder="Sample password" autocomplete="off"></label>
-        <label class="agree" id="authConsent" hidden><input id="authTerms" type="checkbox"><span>I agree to the Terms and Privacy Policy.</span></label>
-        <button class="btn" id="authSubmit" type="submit">Sign in</button>
-      </form>
-      <p class="auth-note">Interactive preview only. Use sample details.<br>No real account is created or authenticated.</p>
+      <div class="auth-shell">
+        <button class="auth-back" id="authBack" aria-label="Back to login methods" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h13"/></svg></button>
+        <div class="auth-body">
+          <img class="auth-brand" src="assets/awww-purple-pink.png" alt="awww!">
+          <h1 class="auth-title" id="authHeading">Welcome to awww.</h1>
+          <p class="auth-lead" id="authLead">Your next conversation starts here.</p>
+          <div id="authWelcome" class="auth-step">
+            <button class="auth-provider" data-auth-provider="Google"><img src="assets/auth-google.svg" alt=""><span>Continue with Google</span><span aria-hidden="true">↗</span></button>
+            <button class="auth-provider" data-auth-provider="Facebook"><img src="assets/auth-facebook.svg" alt=""><span>Continue with Facebook</span><span aria-hidden="true">↗</span></button>
+            <div class="auth-divider"><span>or</span></div>
+            <button class="auth-provider" id="authEmailStart"><img src="assets/auth-email.svg" alt=""><span>Continue with email</span><span aria-hidden="true">→</span></button>
+          </div>
+          <form id="authEmailForm" class="auth-step" hidden novalidate>
+            <label class="auth-field" for="authEmail">Email address</label>
+            <div class="auth-input-wrap"><img src="assets/auth-email.svg" alt=""><input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="authError"></div>
+            <button class="btn auth-primary" id="authSendCode" type="submit">Send code <span aria-hidden="true">→</span></button>
+          </form>
+          <form id="authCodeForm" class="auth-step" hidden novalidate>
+            <label class="auth-field" for="authCode">Verification code</label>
+            <input id="authCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-describedby="authError authPreviewNote">
+            <button class="btn auth-primary" id="authVerify" type="submit">Verify &amp; continue <span aria-hidden="true">→</span></button>
+            <div class="auth-code-links"><button type="button" id="authResend" disabled>Resend in 30s</button><button type="button" id="authChangeEmail">Change email</button></div>
+          </form>
+          <p id="authError" class="auth-error" role="alert" hidden></p>
+        </div>
+        <footer class="auth-footer">
+          <p id="authPreviewNote" class="auth-note">Preview mode · no real account is connected.</p>
+          <div class="auth-consent" id="authConsent"><input id="authTerms" type="checkbox" aria-labelledby="authAgreementText"><p id="authAgreementText">I agree to the <button type="button" data-auth-legal="Privacy Policy">Privacy Policy</button> and <button type="button" data-auth-legal="Terms of Service">Terms of Service</button></p></div>
+        </footer>
+      </div>
     </section>
     <section class="screen" id="s-discover">
       <div class="meet-toolbar discover-tools">
@@ -3217,6 +3237,8 @@ show("auth");
 <script src="assets/chat-relationship.js?v=27a8a95626"></script>
 <script src="assets/universe-space.js?v=ce518376f9"></script>
 <script src="assets/me-universe.js?v=4b61e15cdb"></script>
-<script src="assets/account-commerce.js?v=2da8376e2c"></script>
+<script src="assets/account-commerce.js?v=5901d55853"></script>
+<script src="assets/auth-preview.js?v=fdff5b5a91"></script>
+<script src="assets/auth-entry.js?v=d6f34cb259"></script>
 </body>
 </html>

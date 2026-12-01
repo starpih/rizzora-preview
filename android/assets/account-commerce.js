@@ -1,7 +1,7 @@
 /* Ardot 02 Pages: required authentication, two membership states and one recharge drawer. */
 (() => {
-  const drawer = $('staminaDrawer'), form = $('authForm');
-  let authMode = 'signin', drawerReason = null, returnFocus = null;
+  const drawer = $('staminaDrawer');
+  let drawerReason = null, returnFocus = null;
   // Reuse the same configured packs, consent and checkout handlers as Lounge.
   drawer.append($('s-stamina').querySelector('.pad'));
   drawer.querySelector('.pad').insertAdjacentHTML('afterbegin','<div class="sheet-handle" aria-hidden="true"></div>');
@@ -26,14 +26,6 @@
     $('staminaUpsell').hidden = vip;
     $('staminaBalance').textContent = `Balance · ${stamina.toLocaleString('en-US')} st${drawerReason?.cost ? ` / ${drawerReason.label} needs ${drawerReason.cost.toLocaleString('en-US')}` : ''}`;
   }
-  function setAuthMode(mode) {
-    authMode=mode;
-    const registering=mode==='register';
-    document.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===mode));
-    $('authSubmit').textContent=registering?'Create account':'Sign in';
-    $('authLead').textContent=registering?'Create your account to start your story.':'Sign in to meet your companions.';
-    $('authConsent').hidden=!registering; $('authTerms').required=registering;
-  }
   function lock() {
     document.querySelectorAll('#app dialog[open]').forEach(d=>d.close());
     signedIn=false;
@@ -43,7 +35,7 @@
     $('lightbox').classList.remove('on');
     document.querySelectorAll('#app video,#app audio').forEach(media=>media.pause());
     history.replaceState(null,'');
-    form.reset(); setAuthMode('signin');
+    window.AuthEntry?.reset();
     syncStamina(); renderMe();
     $('s-auth').scrollTop=0;
   }
@@ -78,15 +70,6 @@
   $('meBuyStamina').onclick=()=>openStamina();
   $('mePurchaseRecords').onclick=()=>show('records');
   $('previewLogin').onclick=lock;
-  document.querySelectorAll('[data-auth]').forEach(button=>button.onclick=()=>setAuthMode(button.dataset.auth));
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    if(!form.reportValidity())return;
-    // Sample credentials are deliberately never sent, stored or logged.
-    const state=authMode==='register'?'free':$('previewAccount').value;
-    form.reset(); setPreviewAccount(state); show('meet');
-    toast(authMode==='register'?'Demo account created. No real account was registered.':'Signed in to the demo.');
-  });
   window.AuthCommerce={openStamina,closeStamina,refresh,lock};
   refresh();
 })();

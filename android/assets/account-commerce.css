@@ -2,20 +2,6 @@
 :root { --membership-free:linear-gradient(120deg,#302e42,#262438); --membership-gold:linear-gradient(120deg,#f2e5c7,#d9c9a8); --membership-gold-ink:#594623; --auth-field:var(--universe-card) }
 :root[data-theme="light"] { --membership-free:linear-gradient(120deg,#ede8ed,#e3dfe8); --auth-field:var(--raised) }
 .app.auth-required > :is(.top,.tabs) { display:none!important }
-#s-auth { padding:clamp(32px,10vh,104px) 32px 36px; overflow-y:auto; background:var(--page) }
-.auth-brand { display:block; width:160px; height:80px; object-fit:contain; margin:0 auto 36px }
-.auth-title { font-size:25px; line-height:1.3; margin:0 0 16px; font-weight:700 }
-.auth-lead { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 42px }
-.auth-switch { display:flex; height:44px; border-radius:24px; background:var(--auth-field); margin-bottom:26px }
-.auth-switch button { flex:1; padding:0 12px; border:0; background:none; color:var(--muted); font:600 14px/1.3 inherit }
-.auth-switch button[aria-pressed=true] { color:var(--affection) }
-.auth-field { display:block; margin-bottom:16px; color:var(--muted); font-size:12px }
-.auth-field input { width:100%; height:56px; margin-top:6px; padding:0 16px; border:1px solid transparent; border-radius:16px; background:var(--auth-field); color:var(--text); font:inherit; font-size:14px }
-.auth-field input:focus { border-color:var(--action-primary); outline:none }
-#authSubmit { width:100%; border-radius:99px; margin-top:24px; min-height:50px; background:var(--button-fill); color:var(--on-action) }
-.auth-note { margin:18px 0 0; text-align:center; color:var(--muted); font-size:12px; line-height:1.6 }
-#authConsent { justify-content:flex-start; font-size:12px }
-#authConsent[hidden] { display:none }
 #previewRail { gap:8px }
 #previewControl { min-width:0; gap:8px }
 #previewControl span { white-space:nowrap }
@@ -62,6 +48,5 @@
 #app .toast { z-index:250 }
 @keyframes staminaRise { from { opacity:0; transform:translateY(calc(-100% + 40px)) } to { opacity:1; transform:translateY(-100%)} }
 @media (prefers-reduced-motion:reduce) { #staminaDrawer[open] { animation:none } }
-@media(max-height:700px) { #s-auth { padding-top:24px } .auth-brand { height:52px; width:104px; margin-bottom:20px } .auth-lead { margin-bottom:24px } }
 
 .stamina-error { font-size:12px; line-height:1.5; color:var(--accent-text); margin:8px 0 }

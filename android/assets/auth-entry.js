@@ -1,0 +1,75 @@
+/* These flows simulate authentication only. No OAuth request or email is sent. */
+(() => {
+  const flow=AuthPreview.create();
+  let step='welcome', email='';
+  const error=$('authError'), terms=$('authTerms');
+  function clearError(){error.hidden=true;$('authConsent').classList.remove('has-error');$('authEmail').removeAttribute('aria-invalid');$('authCode').removeAttribute('aria-invalid')}
+  function fail(message,field){
+    error.textContent=message;error.hidden=false;
+    if(field){field.setAttribute('aria-invalid','true');field.focus({preventScroll:true})}
+  }
+  function consent(){
+    if(terms.checked)return true;
+    fail('Please agree to the Privacy Policy and Terms of Service to continue.');
+    $('authConsent').classList.add('has-error');terms.focus();return false;
+  }
+  function tick(){
+    const seconds=flow.remaining(email);
+    $('authResend').disabled=seconds>0;
+    $('authResend').textContent=seconds?`Resend in ${seconds}s`:'Resend code';
+  }
+  function view(next){
+    step=next;clearError();
+    $('authWelcome').hidden=next!=='welcome';$('authEmailForm').hidden=next!=='email';$('authCodeForm').hidden=next!=='code';
+    $('authBack').hidden=next==='welcome';
+    $('authBack').setAttribute('aria-label',next==='code'?'Back to email':'Back to login methods');
+    $('authHeading').textContent={welcome:'Welcome to awww.',email:'What’s your email?',code:'Check your inbox.'}[next];
+    const lead=$('authLead');
+    lead.textContent=next==='welcome'?'Your next conversation starts here.':next==='email'?'We’ll send you a code to sign in or create your account.':'';
+    if(next==='code'){const name=document.createElement('strong');name.textContent=email;lead.replaceChildren('Code for ',name)}
+    $('authPreviewNote').textContent=next==='code'?`Preview code: ${AuthPreview.CODE} · No email is sent.`:next==='email'?'Preview mode · no email will be sent.':'Preview mode · no real account is connected.';
+    document.querySelector('.auth-body').scrollTop=0; tick();
+  }
+  function complete(provider){
+    const state=$('previewAccount').value;
+    reset();setPreviewAccount(state);show('meet');
+    toast(`${provider} sign-in preview complete. No real account is connected.`);
+  }
+  function reset(){flow.reset();email='';terms.checked=false;$('authEmailForm').reset();$('authCodeForm').reset();view('welcome')}
+  $('authEmailStart').onclick=()=>view('email');
+  $('authBack').onclick=()=>view(step==='code'?'email':'welcome');
+  $('authChangeEmail').onclick=()=>view('email');
+  document.querySelectorAll('[data-auth-provider]').forEach(button=>button.onclick=()=>{
+    clearError();if(consent())complete(button.dataset.authProvider);
+  });
+  $('authEmail').addEventListener('input',()=>{
+    clearError();if($('authEmail').value.trim().toLowerCase()!==email)flow.invalidate();
+  });
+  $('authCode').addEventListener('input',clearError);
+  terms.addEventListener('change',clearError);
+  $('authEmailForm').onsubmit=event=>{
+    event.preventDefault();clearError();
+    const input=$('authEmail');
+    if(!input.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())){fail('Enter a valid email address.',input);return}
+    if(!consent())return;
+    const result=flow.issue(input.value);
+    if(!result.ok){fail(result.reason==='cooldown'?`Please wait ${result.seconds}s before requesting another code.`:'Enter a valid email address.',input);return}
+    email=input.value.trim().toLowerCase();$('authCode').value='';view('code');
+  };
+  $('authResend').onclick=()=>{
+    clearError();if(!consent() || flow.remaining(email)>0)return;
+    flow.issue(email);$('authCode').value='';tick();
+    $('authPreviewNote').textContent=`Preview code refreshed: ${AuthPreview.CODE} · No email is sent.`;
+  };
+  $('authCodeForm').onsubmit=event=>{
+    event.preventDefault();clearError();if(!consent())return;
+    const result=flow.verify($('authCode').value.trim());
+    if(!result.ok){fail({missing:'Please request a new code for this email.',expired:'This preview code expired. Request a new code.',format:'Enter the 6-digit verification code.',code:'That code doesn’t match. Please try again.'}[result.reason],$('authCode'));return}
+    complete('Email');
+  };
+  document.querySelectorAll('[data-auth-legal]').forEach(button=>button.onclick=()=>{
+    fail(`${button.dataset.authLegal} is not included in this preview. The final document will open here.`);
+  });
+  setInterval(()=>{if(!signedIn && step==='code')tick()},1000);
+  window.AuthEntry={reset};view('welcome');
+})();
