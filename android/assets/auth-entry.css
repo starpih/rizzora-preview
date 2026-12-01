@@ -10,6 +10,7 @@
 .auth-back .i { width:20px; height:20px }
 .auth-brand-heading { margin:0 0 16px; text-align:center; font:700 22px/28px Georgia,'Times New Roman',serif; color:var(--auth-ink) }
 .auth-brand { display:block; width:160px; height:80px; margin:0 auto 8px; object-fit:contain }
+.auth-body:has(#authWelcome:not([hidden])) .auth-brand-heading { margin-top:20px }
 #authWelcome { margin-top:56px }
 .auth-title { margin:0; text-align:center; font-family:Georgia,'Times New Roman',serif; font-size:32px; line-height:1.25; font-weight:700; letter-spacing:-.025em; color:var(--auth-ink) }
 .auth-lead { min-height:22px; margin:16px 0 34px; color:var(--auth-muted); font-size:13px; line-height:1.6; text-align:center; overflow-wrap:anywhere }
