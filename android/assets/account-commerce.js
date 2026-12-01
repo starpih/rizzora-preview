@@ -17,12 +17,7 @@
     const vip = signedIn && !!premium;
     $('previewLogin').disabled = !signedIn;
     $('guestPremium').hidden = vip;
-    $('mePlanCard').classList.toggle('premium',vip);
-    $('mePlanName').textContent = vip ? 'Premium' : 'Free plan';
-    const current = subscription || {cycle:'monthly',renewsAt:AccountPolicy.renewAt('monthly')};
-    const cycle = {monthly:'Monthly',quarterly:'Quarterly',yearly:'Yearly'}[current.cycle];
-    $('mePlanDetail').textContent = vip ? `${cycle} · Renews ${new Date(current.renewsAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}` : 'Upgrade for 6,000 st every month';
-    $('mePlanAction').textContent = vip ? 'View plan' : 'Upgrade to Premium';
+    $('mePlanActionLabel').textContent = vip ? 'View Premium plan' : 'Upgrade to Premium';
     $('staminaUpsell').hidden = vip;
     $('staminaBalance').textContent = `Balance · ${stamina.toLocaleString('en-US')} st${drawerReason?.cost ? ` / ${drawerReason.label} needs ${drawerReason.cost.toLocaleString('en-US')}` : ''}`;
   }
@@ -67,8 +62,6 @@
   $('stAgree').addEventListener('change',()=>{$('staminaError').hidden=true});
   $('staminaUpgrade').onclick=()=>{closeStamina();show('shop')};
   $('mePlanAction').onclick=()=>show(premium?'plans':'shop');
-  $('meBuyStamina').onclick=()=>openStamina();
-  $('mePurchaseRecords').onclick=()=>show('records');
   $('previewLogin').onclick=lock;
   window.AuthCommerce={openStamina,closeStamina,refresh,lock};
   refresh();

@@ -5,18 +5,18 @@
   const brightness = [.18,.34,.54,.76,1], glow = [0,3,7,12,19];
   const keys = Object.keys(TRAITS), scores = Object.fromEntries(keys.map(k => [k,null]));
   const samples = {value:10,spark:30,depth:50,warmth:70,play:90,charm:50};
-  const nebula = $('nebula'), world = $('nebulaWorld'), me = $('s-me');
+  const nebula = $('nebula'), world = $('nebulaWorld'), me = $('s-me'), universe = $('s-universe');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let view = 'companions', selectedTrait = null, preview = false, chapter = 0;
-  let activeBond = null, meTop = 0, busy = false, transitionToken = 0;
+  let activeBond = null, meTop = 0, mapTop = 0, busy = false, transitionToken = 0;
   const viewport = $('nebulaViewport'), cameras = {companions:{x:0,y:0,z:.85},self:{x:0,y:0,z:.85}};
   const pointers = new Map();
   let inertiaFrame=0, gestureMoved=false, suppressClickUntil=0, lastPointerTime=0, velocity={x:0,y:0}, startPoint=null;
-  const userName = () => $('fName').value.trim() || 'You';
+  const userName = () => me.querySelector('.pf-name').textContent.trim() || 'You';
   const initial = () => (userName()[0] || '?').toUpperCase();
   const tier = score => score == null ? 0 : Math.min(5,Math.floor(Math.max(0,score)/20)+1);
   function hydrateAvatars(){
-    document.querySelectorAll('#s-me .acct-ava,#s-bond .acct-ava').forEach(el => {
+    document.querySelectorAll('#s-me .acct-ava,#s-universe .acct-ava,#s-bond .acct-ava').forEach(el => {
       el.textContent = avatarSrc ? '' : initial();
       el.style.backgroundImage = avatarSrc ? `url("${avatarSrc}")` : '';
       el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center';
@@ -31,6 +31,28 @@
   function paintDust(){
     const random = rng(119);
     $('nebulaDust').innerHTML = Array.from({length:500}, () => `<circle cx="${(random()*2000).toFixed(1)}" cy="${(random()*2000).toFixed(1)}" r="${(.35+random()*.65).toFixed(2)}" fill="#f9efff" opacity=".3" style="--delay:${(-random()*8).toFixed(1)}s"/>`).join('');
+  }
+  function paintPreview(){
+    const list = contacts();
+    const featured = [...list].sort((a,b) => b.hearts-a.hearts).slice(0,3);
+    $('universePreviewNodes').innerHTML = featured.length
+      ? featured.map(({c},i) => `<img class="preview-node at-${i}" src="${c.avatar}" alt="" draggable="false">`).join('')
+      : [0,1,2].map(i => `<span class="preview-node at-${i}">${STAR}</span>`).join('');
+    $('universePreviewCaption').textContent = list.length
+      ? `${list.length} companion${list.length===1?'':'s'} in your orbit` : 'A space for your connections';
+  }
+  function enterUniverse(){
+    if(!signedIn)return;
+    meTop=me.scrollTop; mapTop=0; view='companions'; selectedTrait=null;
+    history.replaceState({meUniverse:{view:'profile'}},'');
+    history.pushState({meUniverse:{view:'companions'}},'');
+    show('universe'); universe.scrollTop=0; render();
+    $('universeExit').focus({preventScroll:true});
+  }
+  function returnToProfile(){
+    activeBond=null; threadReturnTo=null; view='companions'; selectedTrait=null;
+    show('me'); me.scrollTop=meTop;
+    $('universeOpen').focus({preventScroll:true});
   }
   function paintCompanions(){
     const list = contacts();
@@ -62,19 +84,18 @@
   }
   function render(){
     const vip = signedIn && !!premium;
-    $('meMembership').innerHTML = vip ? '<img src="assets/premium-crown.svg" alt="">Premium' : 'Free plan';
+    $('meMembership').textContent = vip ? 'Premium' : 'Free Plan';
     $('meMembership').classList.toggle('vip',vip);
-    $('meMembership').setAttribute('aria-label',vip?'View your Premium plan':'Upgrade to Premium');
     if (!signedIn){ cameras.companions={x:0,y:0,z:.85};cameras.self={x:0,y:0,z:.85}; view='companions'; selectedTrait=null; activeBond=null; preview=false; }
     nebula.classList.toggle('is-self',view==='self');
     $('nebulaSelf').setAttribute('aria-expanded',view==='self');
     $('nebulaSelf').setAttribute('aria-label',view==='self'?'Back to your companions':'Explore your six traits');
     $('nebulaBack').hidden=view!=='self';
-    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your universe';
+    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your companions';
     $('starlightPreview').hidden=view!=='self';
     $('starlightPreview').textContent=preview?'Back to my starlight':'Preview starlight';
     $('starlightPreview').setAttribute('aria-pressed',preview);
-    paintCompanions(); paintTraits(); hydrateAvatars(); applyCamera();
+    paintPreview(); paintCompanions(); paintTraits(); hydrateAvatars(); applyCamera();
   }
   function setView(next,push=true){
     if (!signedIn || busy) return;
@@ -89,7 +110,7 @@
     $('companionOrbits').inert=view==='self';$('traitOrbits').inert=view!=='self';
     $('nebulaSelf').setAttribute('aria-expanded',view==='self');
     $('nebulaSelf').setAttribute('aria-label',view==='self'?'Back to your companions':'Explore your six traits');
-    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your universe';
+    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your companions';
     $('nebulaBack').hidden=view!=='self';$('starlightPreview').hidden=view!=='self';
     $('traitInsight').hidden=!selectedTrait||view!=='self';
     $('universeEmpty').hidden=contacts().length>0||view==='self';
@@ -99,7 +120,7 @@
   async function zoomToCompanion(cid){
     if(busy || !signedIn)return;
     stopGestures(); busy=true; const token=++transitionToken;
-    meTop=me.scrollTop;
+    mapTop=universe.scrollTop;
     const button=$('companionOrbits').querySelector(`[data-companion="${cid}"]`);
     const origin=button?`${button.style.getPropertyValue('--x')}% ${button.style.getPropertyValue('--y')}%`:'50% 50%';
     world.style.transformOrigin=origin;
@@ -107,7 +128,7 @@
       const animation=world.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.9)',opacity:0}],{duration:420,easing:'cubic-bezier(.22,.8,.3,1)',fill:'forwards'});
       await animation.finished.catch(()=>{});
     }
-    if(token!==transitionToken || !signedIn || !me.classList.contains('on')){busy=false;world.getAnimations().forEach(a=>a.cancel());return;}
+    if(token!==transitionToken || !signedIn || !universe.classList.contains('on')){busy=false;world.getAnimations().forEach(a=>a.cancel());return;}
     busy=false;openBond(cid,true);
   }
   function stageIcon(kind,color){
@@ -144,7 +165,7 @@
   }
   function returnToMap(next='companions'){
     const cid=activeBond; activeBond=null;threadReturnTo=null;view=next;
-    show('me');me.scrollTop=meTop;
+    show('universe');universe.scrollTop=mapTop;
     world.getAnimations().forEach(a=>a.cancel());
     if(cid && !motion.matches)world.animate([{transform:'scale(1.9)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:440,easing:'cubic-bezier(.22,.8,.3,1)'});
     const focus=cid?$('companionOrbits').querySelector(`[data-companion="${cid}"]`):$('nebulaSelf');focus?.focus({preventScroll:true});
@@ -153,17 +174,18 @@
     const state=event.state?.meUniverse;
     if(event.state?.exploreChat || event.state?.companionProfile || threadReturnTo?.from==='discover')return false;
     if(!state){
-      if(activeBond || (view==='self' && me.classList.contains('on')) || threadReturnTo?.from==='bond'){returnToMap();return true;}
+      if(activeBond || (view==='self' && universe.classList.contains('on')) || threadReturnTo?.from==='bond'){returnToMap();return true;}
       return false;
     }
     if(!signedIn){view='companions';show('me');return true;}
-    if(state.view==='bond')openBond(state.cid,false);
+    if(state.view==='profile')returnToProfile();
+    else if(state.view==='bond')openBond(state.cid,false);
     else if(state.view==='chat'){
       const c=byId(state.cid);if(!c)return false;
       if(!matches.some(m=>m.id===c.id))matches.unshift(seedThread(c));
       openThread(c.id,{from:'bond',id:c.id});
     }else if(activeBond || $('s-bond').classList.contains('on') || threadReturnTo?.from==='bond')returnToMap(state.view);
-    else {show('me');setView(state.view,false);}
+    else {show('universe');setView(state.view,false);}
     return true;
   }
   function applyCamera(){
@@ -247,9 +269,14 @@
   $('traitOrbits').onclick=event=>{const el=event.target.closest('[data-trait]');if(!el)return;selectedTrait=selectedTrait===el.dataset.trait?null:el.dataset.trait;paintTraits();$('traitOrbits').querySelector(`[data-trait="${el.dataset.trait}"]`)?.focus({preventScroll:true});};
   $('starlightPreview').onclick=()=>{preview=!preview;render();};
   $('universeExplore').onclick=()=>{meetMode='discover';show('discover');};
-  $('meMembership').onclick=()=>show(premium?'plans':'shop');
+  $('universeOpen').onclick=enterUniverse;
+  $('universeExit').onclick=()=>{
+    if(history.state?.meUniverse?.view==='self'){history.go(-2);return;}
+    if(history.state?.meUniverse?.view==='companions'){history.back();return;}
+    returnToProfile();
+  };
   $('chapterTrack').onclick=event=>{const el=event.target.closest('[data-chapter]');if(!el)return;chapter=+el.dataset.chapter;const left=$('chapterTrack').scrollLeft;paintChapters();$('chapterTrack').scrollLeft=left;$('chapterTrack').querySelector(`[data-chapter="${chapter}"]`).focus({preventScroll:true});};
-  window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='me'){++transitionToken;busy=false;stopGestures();world.getAnimations().forEach(a=>a.cancel());}else applyCamera();},
+  window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='universe'){++transitionToken;busy=false;stopGestures();world.getAnimations().forEach(a=>a.cancel());}else applyCamera();},
     setTraitScores(next){for(const k of keys)scores[k]=Number.isFinite(next[k])?Math.min(100,Math.max(0,next[k])):null;preview=false;render();}};
   paintDust();paintChapters();render();
 })();

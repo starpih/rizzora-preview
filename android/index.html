@@ -984,7 +984,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 </style>
 <link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
-<link rel="stylesheet" href="assets/me-universe.css?v=277785c372">
+<link rel="stylesheet" href="assets/me-universe.css?v=me-profile-v3">
 <link rel="stylesheet" href="assets/account-commerce.css?v=552e91e087">
 <link rel="stylesheet" href="assets/auth-entry.css?v=4b5156eec9">
 </head>
@@ -1090,15 +1090,35 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
     <section class="screen" id="s-me">
       <div class="pad member-me">
         <div class="pf">
-          <button class="acct-ava pf-ava-btn" id="pfAvaBtn" aria-label="Change profile photo">X</button>
+          <div class="me-avatar-ring">
+            <button class="acct-ava pf-ava-btn" id="pfAvaBtn" aria-label="Change profile photo">X</button>
+            <span class="me-level" title="165 / 300 XP to Level 2">Lv 1</span>
+          </div>
           <h1 class="pf-name">xumei mu</h1>
-          <div class="me-identity-meta"><button id="meMembership" class="me-membership">Free Plan</button><span class="me-level" title="165 / 300 XP to Level 2">Lv 1 <i aria-hidden="true"><span></span></i></span></div>
+          <span id="meMembership" class="me-membership">Free Plan</span>
         </div>
-        <section class="membership-card" id="mePlanCard" aria-label="Your membership">
-          <h2 id="mePlanName">Free plan</h2><p id="mePlanDetail">Upgrade for 6,000 st every month</p>
-          <div class="membership-actions"><button id="mePlanAction">Upgrade to Premium</button><button id="meBuyStamina">Buy stamina</button></div>
-          <button id="mePurchaseRecords">Purchase records</button>
+        <button type="button" class="me-upgrade" id="mePlanAction"><img src="assets/premium-crown.svg" alt=""><span id="mePlanActionLabel">Upgrade to Premium</span></button>
+        <button type="button" class="universe-preview" id="universeOpen" aria-controls="s-universe">
+          <span class="universe-preview-heading">My Universe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+          <span class="universe-preview-map" aria-hidden="true">
+            <svg viewBox="0 0 340 112" preserveAspectRatio="none"><g transform="rotate(-12 170 56)" fill="none" stroke="currentColor"><ellipse cx="170" cy="56" rx="42" ry="21"/><ellipse cx="170" cy="56" rx="76" ry="35" stroke-dasharray="4 5"/><ellipse cx="170" cy="56" rx="113" ry="50"/><ellipse cx="170" cy="56" rx="151" ry="65" stroke-dasharray="4 7"/></g></svg>
+            <span class="acct-ava preview-avatar">X</span><span id="universePreviewNodes"></span>
+          </span>
+          <span id="universePreviewCaption" class="universe-preview-caption">A space for your connections</span>
+        </button>
+        <section class="me-chapters" aria-labelledby="chaptersHeading">
+          <h2 id="chaptersHeading">Your chapters</h2>
+          <div class="chapter-track" id="chapterTrack" role="group" aria-label="Chapters, scroll for more"></div>
+          <section id="chapterPanel" class="chapter-panel" aria-live="polite"></section>
         </section>
+      </div>
+    </section>
+    <section class="screen" id="s-universe" aria-labelledby="universePageTitle">
+      <header class="universe-page-head">
+        <button type="button" class="back" id="universeExit" aria-label="Back to Me"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <h1 id="universePageTitle">My Universe</h1>
+      </header>
+      <div class="universe-page-content">
         <section class="nebula" id="nebula" aria-label="Your universe">
           <div class="nebula-heading"><button id="nebulaBack" aria-label="Back to companions" hidden>‹</button><h2 id="nebulaTitle">Your universe</h2></div>
           <div class="nebula-viewport" id="nebulaViewport" tabindex="0" role="group" aria-label="Interactive universe. Drag to pan, pinch to zoom. Arrow keys pan, plus and minus zoom, Home centers.">
@@ -1114,11 +1134,6 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         </section>
         <div class="nebula-meta"><p>Drag to explore · Pinch to zoom</p><p id="universeCaption"></p><button id="starlightPreview" hidden aria-pressed="false">Preview starlight</button></div>
         <section class="trait-insight" id="traitInsight" aria-live="polite" hidden></section>
-        <section class="me-chapters" aria-labelledby="chaptersHeading">
-          <h2 id="chaptersHeading">Your chapters</h2>
-          <div class="chapter-track" id="chapterTrack" role="group" aria-label="Your themes"></div>
-          <section id="chapterPanel" class="chapter-panel" aria-live="polite"></section>
-        </section>
       </div>
     </section>
     <section class="screen" id="s-bond" aria-label="Companion intimacy"><div id="bondContent"></div></section>
@@ -3196,8 +3211,8 @@ function show(tab){
   $("app").classList.toggle("auth-required", tab === "auth");
   $("app").classList.toggle("me-view", tab === "me");
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + tab));
-  const navTab = tab === "discover" ? "meet" : ["touch","gacha","album"].includes(tab) ? "play" : ["settings","bond"].includes(tab) ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
-  $("app").classList.toggle("immersive", tab === "thread" || tab === "profile" || tab === "touch" || tab === "bond");
+  const navTab = tab === "discover" ? "meet" : ["touch","gacha","album"].includes(tab) ? "play" : ["settings","bond","universe"].includes(tab) ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
+  $("app").classList.toggle("immersive", tab === "thread" || tab === "profile" || tab === "touch" || tab === "bond" || tab === "universe");
   document.querySelectorAll("#tabs .tab").forEach((button, index) => {
     const selected = button.dataset.tab === navTab;
     button.classList.toggle("on", selected);
@@ -3240,8 +3255,8 @@ show("auth");
 </script>
 <script src="assets/chat-relationship.js?v=27a8a95626"></script>
 <script src="assets/universe-space.js?v=ce518376f9"></script>
-<script src="assets/me-universe.js?v=4b61e15cdb"></script>
-<script src="assets/account-commerce.js?v=5901d55853"></script>
+<script src="assets/me-universe.js?v=me-profile-v2"></script>
+<script src="assets/account-commerce.js?v=me-profile-v2"></script>
 <script src="assets/auth-preview.js?v=fdff5b5a91"></script>
 <script src="assets/auth-entry.js?v=528d385bac"></script>
 </body>
