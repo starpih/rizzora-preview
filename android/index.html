@@ -984,7 +984,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 </style>
 <link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
-<link rel="stylesheet" href="assets/me-universe.css?v=a59c01e588">
+<link rel="stylesheet" href="assets/me-universe.css?v=277785c372">
 </head>
 <body>
 <template id="chrisTools">
@@ -1059,15 +1059,18 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
         </div>
         <section class="nebula" id="nebula" aria-label="Your universe">
           <div class="nebula-heading"><button id="nebulaBack" aria-label="Back to companions" hidden>‹</button><h2 id="nebulaTitle">Your universe</h2></div>
+          <div class="nebula-viewport" id="nebulaViewport" tabindex="0" role="group" aria-label="Interactive universe. Drag to pan, pinch to zoom. Arrow keys pan, plus and minus zoom, Home centers.">
           <div class="nebula-camera" id="nebulaCamera"><div class="nebula-world" id="nebulaWorld">
-            <svg class="nebula-dust" id="nebulaDust" viewBox="0 0 380 380" aria-hidden="true"></svg>
+            <svg class="nebula-dust" id="nebulaDust" viewBox="0 0 2000 2000" aria-hidden="true"></svg>
+            <svg class="nebula-rings" id="nebulaRings" viewBox="0 0 2000 2000" aria-hidden="true"></svg>
             <div class="nebula-orbits" id="companionOrbits"></div>
             <div class="trait-orbits" id="traitOrbits" inert></div>
             <button class="nebula-self" id="nebulaSelf" aria-label="Explore your six traits" aria-expanded="false"><span class="acct-ava nebula-self-avatar">X</span><span class="self-caption">You</span></button>
-          </div></div>
+          </div></div></div>
+          <div class="nebula-controls" aria-label="Universe view controls"><button id="universeZoomOut" aria-label="Zoom out">−</button><output id="universeZoomLabel" aria-label="Zoom level">85%</output><button id="universeZoomIn" aria-label="Zoom in">+</button><button id="universeCenter" aria-label="Center universe">⌾ <span>Center</span></button></div>
           <div id="universeEmpty" class="universe-empty" hidden><p>Your first connection starts with a hello.</p><button id="universeExplore">Explore companions ↗</button></div>
         </section>
-        <div class="nebula-meta"><p id="universeCaption"></p><button id="starlightPreview" hidden aria-pressed="false">Preview starlight</button></div>
+        <div class="nebula-meta"><p>Drag to explore · Pinch to zoom</p><p id="universeCaption"></p><button id="starlightPreview" hidden aria-pressed="false">Preview starlight</button></div>
         <section class="trait-insight" id="traitInsight" aria-live="polite" hidden></section>
         <section class="me-chapters" aria-labelledby="chaptersHeading">
           <h2 id="chaptersHeading">Your chapters</h2>
@@ -3208,6 +3211,7 @@ $("previewAccount").onchange = e => setPreviewAccount(e.target.value);
 renderDeck();
 </script>
 <script src="assets/chat-relationship.js?v=c3c85fa136"></script>
-<script src="assets/me-universe.js?v=662eb76fcd"></script>
+<script src="assets/universe-space.js?v=ce518376f9"></script>
+<script src="assets/me-universe.js?v=39645a021e"></script>
 </body>
 </html>

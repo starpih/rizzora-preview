@@ -19,15 +19,25 @@
 .me-level { display:flex; align-items:center; gap:7px; font-size:11px }
 .me-level i { width:32px; height:3px; border-radius:2px; background:var(--line); overflow:hidden }
 .me-level i span { display:block; width:55%; height:100%; background:var(--universe-violet) }
-.nebula { isolation:isolate; position:relative; width:100%; aspect-ratio:1; overflow:clip; border:0; border-radius:28px; background:var(--universe-space); color:var(--universe-light) }
+.nebula { isolation:isolate; position:relative; width:100%; height:560px; overflow:clip; border:0; border-radius:28px; background:var(--universe-space); color:var(--universe-light) }
 .nebula::before,.nebula::after { content:""; position:absolute; inset:-20%; z-index:-1; pointer-events:none; opacity:.8 }
 .nebula::before { background:radial-gradient(ellipse at 40% 55%,#6a49874a 0,transparent 46%),radial-gradient(ellipse at 70% 35%,#3d748b3d 0,transparent 42%); transform:rotate(-30deg); animation:nebulaBreathe 23s ease-in-out infinite alternate }
 .nebula::after { inset:12%; background:radial-gradient(ellipse at 45% 50%,#9a76bc18,transparent 62%); filter:blur(12px); animation:nebulaBreathe 18s ease-in-out -7s infinite alternate-reverse }
 .nebula-heading { position:absolute; z-index:3; top:17px; left:15px; right:15px; display:flex; justify-content:center; align-items:center; pointer-events:none }
 .nebula-heading h2 { margin:0; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.15em; color:var(--universe-light) }
 #nebulaBack { position:absolute; left:-3px; top:-11px; width:36px; height:36px; border:0; border-radius:50%; background:#ffffff09; color:var(--universe-muted); font-size:27px; pointer-events:auto }
-.nebula-camera,.nebula-world { position:absolute; inset:0; transform-origin:50% 50%; will-change:transform }
-.nebula-camera { transform:translate(var(--drift-x,0px),var(--drift-y,0px)) rotate(var(--drift-r,0deg)) }
+.nebula-viewport { position:absolute; left:0; right:0; top:48px; bottom:48px; overflow:clip; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; overscroll-behavior:contain }
+.nebula-viewport.is-dragging,.nebula-viewport.is-dragging button { cursor:grabbing }
+.nebula-camera { position:absolute; left:50%; top:50%; width:2000px; height:2000px; margin:-1000px 0 0 -1000px; transform-origin:center; will-change:transform }
+.nebula-world { position:absolute; inset:0; transform-origin:center; will-change:transform; background:radial-gradient(ellipse 400px 260px at 50% 50%,#7964be27,transparent),radial-gradient(ellipse 260px 500px at 63% 45%,#3d748b1f,transparent) }
+.nebula-rings { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:var(--universe-muted); stroke-opacity:.18; stroke-width:1 }
+.nebula-controls { position:absolute; bottom:0; left:14px; right:14px; height:48px; display:flex; align-items:center; gap:4px; background:var(--universe-space); color:var(--universe-muted) }
+.nebula-controls button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 10px; border:0; background:none; color:inherit; font-size:21px; border-radius:12px }
+.nebula-controls button:disabled { opacity:.3 }
+.nebula-controls output { min-width:40px; text-align:center; font-size:11px }
+#universeCenter { margin-left:auto; font-size:21px }
+#universeCenter span { font-size:11px }
+.nebula-self,.companion-orbit,.trait-orbit { transform:translate(-50%,-50%) scale(var(--node-scale,1))!important }
 .nebula-dust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
 .nebula-dust circle { animation:universeTwinkle 5s ease-in-out var(--delay,0s) infinite alternate }
 .nebula-self { position:absolute; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:none; color:var(--universe-light) }
@@ -36,7 +46,7 @@
 .self-caption { position:absolute; top:42px; font-size:10px; color:var(--universe-muted); opacity:.7; transition:opacity .25s }
 .nebula.is-self .self-caption { opacity:0 }
 .nebula-orbits,.trait-orbits { position:absolute; inset:0; pointer-events:none }
-.companion-orbit,.trait-orbit { --x:50; --y:50; position:absolute; left:calc(var(--x)*1%); top:calc(var(--y)*1%); transform:translate(-50%,-50%); width:64px; min-height:44px; padding:0; background:none; border:0; color:var(--universe-light); pointer-events:auto; text-align:center; transition:left .8s var(--universe-spring),top .8s var(--universe-spring),opacity .35s,scale .65s var(--universe-spring); border-radius:18px }
+.companion-orbit,.trait-orbit { --x:50; --y:50; position:absolute; left:calc(var(--x)*1%); top:calc(var(--y)*1%); transform:translate(-50%,-50%); width:96px; min-height:44px; padding:0; background:none; border:0; color:var(--universe-light); pointer-events:auto; text-align:center; transition:left .8s var(--universe-spring),top .8s var(--universe-spring),opacity .35s,scale .65s var(--universe-spring); border-radius:18px }
 .orbit-float { display:flex; align-items:center; flex-direction:column; animation:orbitFloat var(--float-time,7s) ease-in-out var(--delay,0s) infinite alternate }
 .companion-orbit img { display:block; width:36px; height:36px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 1px #e6d5ff1a,0 4px 18px #06040b80 }
 .companion-orbit strong { margin-top:7px; font-size:11px; line-height:1.25; font-weight:500; white-space:nowrap }
@@ -53,7 +63,7 @@
 .nebula-meta { min-height:44px; padding:12px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center }
 .nebula-meta p { margin:0; font-size:11px; line-height:1.4; color:var(--muted) }
 #starlightPreview { padding:2px 8px; border:0; background:none; font-family:inherit; font-size:11px; font-weight:600; line-height:1.4; color:var(--accent-text) }
-.universe-empty { position:absolute; left:24px; right:24px; bottom:38px; text-align:center; color:var(--universe-muted) }
+.universe-empty { position:absolute; left:24px; right:24px; bottom:72px; text-align:center; color:var(--universe-muted) }
 .universe-empty p { margin:0 0 10px; font-size:12px; line-height:1.5 }
 .universe-empty button { min-height:36px; border:0; background:none; color:var(--universe-light); font:600 12px/1.4 inherit }
 .nebula.is-self .universe-empty { display:none }
@@ -114,14 +124,13 @@
 .app:not(.me-view) .nebula :is(.orbit-float,circle),.app:not(.me-view) .nebula::before,.app:not(.me-view) .nebula::after { animation-play-state:paused }
 @media(prefers-reduced-motion:reduce) {
  .nebula *, .nebula::before,.nebula::after,.trait-insight,.chapter-panel,.bond-hero { animation:none!important; transition:none!important }
- .nebula-camera { transform:none }
 }
 @media(max-width:350px) {
  #s-me > .member-me { padding-inline:12px }
  #s-me .pf { margin-bottom:24px }
  .nebula { border-radius:24px }
  .companion-orbit img { width:32px; height:32px }
- .companion-orbit { width:56px }
+ .companion-orbit { width:96px }
  .companion-orbit strong { font-size:10px }
  .trait-orbit { width:72px }
  .trait-orbit strong { font-size:9px }

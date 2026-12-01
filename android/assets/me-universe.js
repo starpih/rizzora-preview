@@ -9,7 +9,9 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let view = 'companions', selectedTrait = null, preview = false, chapter = 0;
   let activeBond = null, meTop = 0, busy = false, transitionToken = 0;
-  let target = {x:0,y:0}, position = {x:0,y:0}, velocity = {x:0,y:0}, driftFrame = 0;
+  const viewport = $('nebulaViewport'), cameras = {companions:{x:0,y:0,z:.85},self:{x:0,y:0,z:.85}};
+  const pointers = new Map();
+  let inertiaFrame=0, gestureMoved=false, suppressClickUntil=0, lastPointerTime=0, velocity={x:0,y:0}, startPoint=null;
   const userName = () => $('fName').value.trim() || 'You';
   const initial = () => (userName()[0] || '?').toUpperCase();
   const tier = score => score == null ? 0 : Math.min(5,Math.floor(Math.max(0,score)/20)+1);
@@ -28,18 +30,16 @@
   }
   function paintDust(){
     const random = rng(119);
-    $('nebulaDust').innerHTML = Array.from({length:75}, () => `<circle cx="${(random()*380).toFixed(1)}" cy="${(random()*380).toFixed(1)}" r="${(.35+random()*.65).toFixed(2)}" fill="#f9efff" opacity=".3" style="--delay:${(-random()*8).toFixed(1)}s"/>`).join('');
+    $('nebulaDust').innerHTML = Array.from({length:500}, () => `<circle cx="${(random()*2000).toFixed(1)}" cy="${(random()*2000).toFixed(1)}" r="${(.35+random()*.65).toFixed(2)}" fill="#f9efff" opacity=".3" style="--delay:${(-random()*8).toFixed(1)}s"/>`).join('');
   }
   function paintCompanions(){
     const list = contacts();
-    $('companionOrbits').innerHTML = list.map(({c,hearts}, i) => {
-      const start = list.length === 2 ? -130 : list.length >= 5 ? -112.5 : -90;
-      const angle = (start + i*360/list.length)*Math.PI/180;
-      // Only presentation mapping: closer existing Heartbeat produces a shorter radius.
-      const radius = (list.length >= 5 ? 31 : 36) - (list.length >= 5 ? 6 : 9)*Math.min(1,hearts/RelationshipRules.closerAt);
-      const x = 50 + Math.cos(angle)*radius, y = 50 + Math.sin(angle)*radius;
-      return `<button class="companion-orbit" data-companion="${c.id}" data-radius="${radius.toFixed(3)}" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)};--delay:${-i*1.3}s;--float-time:${7+i*.7}s" aria-label="Your relationship with ${esc(firstName(c))}, ${hearts} Heartbeat"><span class="orbit-float"><img src="${c.avatar}" alt=""><strong>${esc(firstName(c))}</strong><small>${HEART_SVG}${hearts}</small></span></button>`;
+    const placed=UniverseSpace.layout(list.map(({c,hearts})=>({id:c.id,c,hearts})));
+    $('companionOrbits').innerHTML = placed.map(({c,hearts,radius,x,y},i) => {
+      return `<button class="companion-orbit" data-companion="${c.id}" data-radius="${radius.toFixed(3)}" style="--x:${50+x/20};--y:${50+y/20};--delay:${-i*1.3}s;--float-time:${7+i*.7}s" aria-label="Your relationship with ${esc(firstName(c))}, ${hearts} Heartbeat"><span class="orbit-float"><img src="${c.avatar}" alt="" draggable="false"><strong>${esc(firstName(c))}</strong><small>${HEART_SVG}${hearts}</small></span></button>`;
     }).join('');
+    const radii=[100,170,250,330,410,500,620,760,900];
+    $('nebulaRings').innerHTML=radii.map(r=>`<circle cx="1000" cy="1000" r="${r}"/>`).join('');
     $('companionOrbits').inert = view === 'self';
     $('universeEmpty').hidden = !!list.length || view === 'self';
     $('universeCaption').textContent = view === 'self' ? (preview ? 'Preview · sample starlight, not an assessment' : 'Your traits are still taking shape. Tap a star.') : list.length ? `${list.length} companion${list.length===1?'':'s'} · Tap yourself to explore your vibe` : 'Tap yourself to discover your inner universe';
@@ -47,7 +47,7 @@
   function paintTraits(){
     $('traitOrbits').innerHTML = keys.map((key,i) => {
       const angle = (-90+i*60)*Math.PI/180, score = (preview ? samples : scores)[key], level = tier(score);
-      return `<button class="trait-orbit" data-trait="${key}" data-brightness="${level}" style="--x:${50+Math.cos(angle)*31};--y:${50+Math.sin(angle)*31};--light:${brightness[Math.max(0,level-1)]};--glow:${glow[Math.max(0,level-1)]}px;--enter-delay:${i*35}ms" aria-pressed="${selectedTrait===key}" aria-label="${TRAITS[key][1]}, ${level ? `brightness ${level} of 5${preview?', preview':''}` : 'not revealed yet'}"><span class="orbit-float" style="--delay:${-i*.7}s;--float-time:${8+i}s"><span class="trait-star">${STAR}</span><strong>${TRAITS[key][1]}</strong></span></button>`;
+      return `<button class="trait-orbit" data-trait="${key}" data-brightness="${level}" style="--x:${50+Math.cos(angle)*7};--y:${50+Math.sin(angle)*7};--light:${brightness[Math.max(0,level-1)]};--glow:${glow[Math.max(0,level-1)]}px;--enter-delay:${i*35}ms" aria-pressed="${selectedTrait===key}" aria-label="${TRAITS[key][1]}, ${level ? `brightness ${level} of 5${preview?', preview':''}` : 'not revealed yet'}"><span class="orbit-float" style="--delay:${-i*.7}s;--float-time:${8+i}s"><span class="trait-star">${STAR}</span><strong>${TRAITS[key][1]}</strong></span></button>`;
     }).join('');
     $('traitOrbits').inert = view !== 'self';
     const info = $('traitInsight'); info.hidden = !selectedTrait || view !== 'self';
@@ -65,7 +65,7 @@
     $('meMembership').innerHTML = vip ? '<img src="assets/premium-crown.svg" alt="">Premium' : 'Free Plan';
     $('meMembership').classList.toggle('vip',vip);
     $('meMembership').setAttribute('aria-label',vip?'View your Premium plan':'Upgrade to Premium');
-    if (!signedIn){ view='companions'; selectedTrait=null; activeBond=null; preview=false; }
+    if (!signedIn){ cameras.companions={x:0,y:0,z:.85};cameras.self={x:0,y:0,z:.85}; view='companions'; selectedTrait=null; activeBond=null; preview=false; }
     nebula.classList.toggle('is-self',view==='self');
     $('nebulaSelf').setAttribute('aria-expanded',view==='self');
     $('nebulaSelf').setAttribute('aria-label',view==='self'?'Back to your companions':'Explore your six traits');
@@ -74,7 +74,7 @@
     $('starlightPreview').hidden=view!=='self';
     $('starlightPreview').textContent=preview?'Back to my starlight':'Preview starlight';
     $('starlightPreview').setAttribute('aria-pressed',preview);
-    paintCompanions(); paintTraits(); hydrateAvatars();
+    paintCompanions(); paintTraits(); hydrateAvatars(); applyCamera();
   }
   function setView(next,push=true){
     if (!signedIn || busy) return;
@@ -83,7 +83,7 @@
       history.replaceState({meUniverse:{view}},'');
       history.pushState({meUniverse:{view:next}},'');
     }
-    view=next; if(view!=='self')selectedTrait=null;
+    stopGestures(); view=next; if(view!=='self')selectedTrait=null; applyCamera();
     // Preserve orbit nodes during the switch so their positions can animate inward.
     nebula.classList.toggle('is-self',view==='self');
     $('companionOrbits').inert=view==='self';$('traitOrbits').inert=view!=='self';
@@ -98,7 +98,7 @@
   }
   async function zoomToCompanion(cid){
     if(busy || !signedIn)return;
-    busy=true; const token=++transitionToken;
+    stopGestures(); busy=true; const token=++transitionToken;
     meTop=me.scrollTop;
     const button=$('companionOrbits').querySelector(`[data-companion="${cid}"]`);
     const origin=button?`${button.style.getPropertyValue('--x')}% ${button.style.getPropertyValue('--y')}%`:'50% 50%';
@@ -166,17 +166,81 @@
     else {show('me');setView(state.view,false);}
     return true;
   }
-  function drift(){
-    driftFrame=0;if(motion.matches || !me.classList.contains('on'))return;
-    for(const axis of ['x','y']){velocity[axis]=(velocity[axis]+(target[axis]-position[axis])*.045)*.8;position[axis]+=velocity[axis];}
-    $('nebulaCamera').style.setProperty('--drift-x',position.x.toFixed(3)+'px');
-    $('nebulaCamera').style.setProperty('--drift-y',position.y.toFixed(3)+'px');
-    $('nebulaCamera').style.setProperty('--drift-r',(position.x*.07).toFixed(3)+'deg');
-    if(Math.abs(target.x-position.x)+Math.abs(target.y-position.y)+Math.abs(velocity.x)+Math.abs(velocity.y)>.02)driftFrame=requestAnimationFrame(drift);
+  function applyCamera(){
+    const rect=viewport.getBoundingClientRect(); if(!rect.width||!rect.height)return;
+    const c=cameras[view]=UniverseSpace.limit(cameras[view],rect.width,rect.height);
+    $('nebulaCamera').style.transform=`translate(${c.x}px,${c.y}px) scale(${c.z})`;
+    nebula.style.setProperty('--node-scale',1/c.z);
+    $('universeZoomLabel').textContent=Math.round(c.z*100)+'%';
+    $('universeZoomOut').disabled=c.z<=UniverseSpace.MIN;
+    $('universeZoomIn').disabled=c.z>=UniverseSpace.MAX;
   }
-  function aim(x,y){target={x,y};if(!driftFrame && !motion.matches)driftFrame=requestAnimationFrame(drift);}
-  nebula.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;const rect=nebula.getBoundingClientRect();aim((event.clientX-rect.left-rect.width/2)*.024,(event.clientY-rect.top-rect.height/2)*.024);});
-  nebula.addEventListener('pointerleave',()=>aim(0,0));
+  function stopGestures(){
+    cancelAnimationFrame(inertiaFrame);inertiaFrame=0;
+    for(const [id,p] of pointers){try{p.target.releasePointerCapture(id);}catch{}}
+    pointers.clear();velocity={x:0,y:0};viewport.classList.remove('is-dragging');
+  }
+  function point(event){const r=viewport.getBoundingClientRect();return {x:event.clientX-r.left-r.width/2,y:event.clientY-r.top-r.height/2};}
+  function center(){stopGestures();cameras[view]={x:0,y:0,z:.85};applyCamera();}
+  function zoom(factor,at={x:0,y:0}){stopGestures();cameras[view]=UniverseSpace.zoomAt(cameras[view],cameras[view].z*factor,at);applyCamera();}
+  viewport.addEventListener('pointerdown',event=>{
+    if(busy || (event.pointerType==='mouse' && event.button!==0))return;
+    cancelAnimationFrame(inertiaFrame);inertiaFrame=0;
+    if(!pointers.size){gestureMoved=false;startPoint=point(event);velocity={x:0,y:0};}
+    else gestureMoved=true;
+    pointers.set(event.pointerId,{...point(event),target:event.target});
+    event.target.setPointerCapture(event.pointerId);lastPointerTime=performance.now();
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if(!pointers.has(event.pointerId))return;
+    const before=[...pointers.values()].slice(0,2),previous=cameras[view],now=performance.now();
+    const p=point(event);pointers.set(event.pointerId,{...p,target:pointers.get(event.pointerId).target});
+    const after=[...pointers.values()].slice(0,2);
+    if(pointers.size>1 || Math.hypot(p.x-startPoint.x,p.y-startPoint.y)>6)gestureMoved=true;
+    if(!gestureMoved)return;
+    event.preventDefault();viewport.classList.add('is-dragging');
+    cameras[view]=UniverseSpace.gesture(previous,before,after);applyCamera();
+    const dt=Math.max(8,now-lastPointerTime);
+    velocity=pointers.size===1?{x:Math.max(-2,Math.min(2,(cameras[view].x-previous.x)/dt)),y:Math.max(-2,Math.min(2,(cameras[view].y-previous.y)/dt))}:{x:0,y:0};
+    lastPointerTime=now;
+  });
+  function finishPointer(event){
+    if(!pointers.has(event.pointerId))return;
+    const p=pointers.get(event.pointerId);pointers.delete(event.pointerId);
+    try{p.target.releasePointerCapture(event.pointerId);}catch{}
+    if(gestureMoved || event.type==='pointercancel')suppressClickUntil=performance.now()+450;
+    if(pointers.size){velocity={x:0,y:0};return;}
+    viewport.classList.remove('is-dragging');
+    if(event.type==='pointercancel' || motion.matches || !gestureMoved || performance.now()-lastPointerTime>90)return;
+    let last=performance.now();
+    const coast=now=>{
+      const dt=Math.min(32,now-last);last=now;
+      velocity.x*=Math.pow(.90,dt/16);velocity.y*=Math.pow(.90,dt/16);
+      const before=cameras[view];cameras[view]={...before,x:before.x+velocity.x*dt,y:before.y+velocity.y*dt};applyCamera();
+      if(cameras[view].x===before.x)velocity.x=0;if(cameras[view].y===before.y)velocity.y=0;
+      if(Math.hypot(velocity.x,velocity.y)>.015)inertiaFrame=requestAnimationFrame(coast);else inertiaFrame=0;
+    };
+    inertiaFrame=requestAnimationFrame(coast);
+  }
+  viewport.addEventListener('pointerup',finishPointer);
+  viewport.addEventListener('pointercancel',finishPointer);
+  viewport.addEventListener('lostpointercapture',event=>{if(pointers.has(event.pointerId))finishPointer({pointerId:event.pointerId,type:'pointercancel'});});
+  viewport.addEventListener('click',event=>{if(performance.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
+  viewport.addEventListener('dragstart',event=>event.preventDefault());
+  viewport.addEventListener('wheel',event=>{
+    event.preventDefault();
+    if(event.ctrlKey||event.metaKey)zoom(Math.exp(-event.deltaY*.006),point(event));
+    else{stopGestures();cameras[view].x-=event.deltaX;cameras[view].y-=event.deltaY;applyCamera();}
+  },{passive:false});
+  viewport.addEventListener('keydown',event=>{
+    const directions={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]};
+    if(directions[event.key]){event.preventDefault();stopGestures();const [x,y]=directions[event.key];cameras[view].x+=x;cameras[view].y+=y;applyCamera();}
+    else if(['+','=','-','Home'].includes(event.key)){event.preventDefault();if(event.key==='Home')center();else zoom(event.key==='-'?1/1.2:1.2);}
+  });
+  $('universeZoomOut').onclick=()=>zoom(1/1.2);
+  $('universeZoomIn').onclick=()=>zoom(1.2);
+  $('universeCenter').onclick=center;
+  new ResizeObserver(()=>applyCamera()).observe(viewport);
   $('nebulaSelf').onclick=()=>setView(view==='self'?'companions':'self');
   $('nebulaBack').onclick=()=>setView('companions');
   $('companionOrbits').onclick=event=>{const el=event.target.closest('[data-companion]');if(el)zoomToCompanion(el.dataset.companion);};
@@ -185,7 +249,7 @@
   $('universeExplore').onclick=()=>{meetMode='discover';show('discover');};
   $('meMembership').onclick=()=>show('plans');
   $('chapterTrack').onclick=event=>{const el=event.target.closest('[data-chapter]');if(!el)return;chapter=+el.dataset.chapter;const left=$('chapterTrack').scrollLeft;paintChapters();$('chapterTrack').scrollLeft=left;$('chapterTrack').querySelector(`[data-chapter="${chapter}"]`).focus({preventScroll:true});};
-  window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='me'){++transitionToken;busy=false;cancelAnimationFrame(driftFrame);driftFrame=0;world.getAnimations().forEach(a=>a.cancel());}},
+  window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='me'){++transitionToken;busy=false;stopGestures();world.getAnimations().forEach(a=>a.cancel());}else applyCamera();},
     setTraitScores(next){for(const k of keys)scores[k]=Number.isFinite(next[k])?Math.min(100,Math.max(0,next[k])):null;preview=false;render();}};
   paintDust();paintChapters();render();
 })();
