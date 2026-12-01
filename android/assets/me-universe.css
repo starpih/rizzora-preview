@@ -1,0 +1,130 @@
+/* Me / Your universe — semantic sky tokens are shared with Ardot. */
+:root {
+  --universe-space:#080913; --universe-light:#f9efff; --universe-muted:#aca4c7;
+  --universe-violet:#7964be; --universe-rose:#d77ab3; --universe-mint:#8adbc6;
+  --universe-card:#171725; --universe-spring:cubic-bezier(.2,.9,.25,1.18);
+}
+.top #pfGear { display:none; position:static; width:36px; height:36px; padding:0; flex:none; color:var(--secondary); background:var(--raised) }
+.app.me-view .top #pfGear { display:flex; order:2 }
+.app.me-view .top :is(#themeBtn,#guestPremium,#stPill) { display:none!important }
+.app.me-view .top #bell { order:1 }
+#s-me > .member-me { padding:0 16px calc(var(--nav-clearance) + 24px) }
+#s-me .pf { display:flex; flex-direction:column; gap:0; margin:8px 0 30px; text-align:center }
+#s-me .pf-ava-btn { width:64px; height:64px; font-family:inherit; font-size:28px; font-weight:500; line-height:1; background:var(--universe-violet); box-shadow:none }
+#s-me .pf-name { margin:14px 0 12px; font-size:20px; font-weight:700 }
+.me-identity-meta { display:flex; align-items:center; justify-content:center; gap:18px; color:var(--muted); font-size:12px }
+.me-membership { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:4px 11px; border:0; border-radius:99px; background:var(--raised); color:var(--secondary); font:600 11px/1.3 inherit }
+.me-membership img { width:15px; height:15px }
+.me-membership.vip { background:var(--premium-surface); color:var(--premium-ink) }
+.me-level { display:flex; align-items:center; gap:7px; font-size:11px }
+.me-level i { width:32px; height:3px; border-radius:2px; background:var(--line); overflow:hidden }
+.me-level i span { display:block; width:55%; height:100%; background:var(--universe-violet) }
+.nebula { isolation:isolate; position:relative; width:100%; aspect-ratio:1; overflow:clip; border:0; border-radius:28px; background:var(--universe-space); color:var(--universe-light) }
+.nebula::before,.nebula::after { content:""; position:absolute; inset:-20%; z-index:-1; pointer-events:none; opacity:.8 }
+.nebula::before { background:radial-gradient(ellipse at 40% 55%,#6a49874a 0,transparent 46%),radial-gradient(ellipse at 70% 35%,#3d748b3d 0,transparent 42%); transform:rotate(-30deg); animation:nebulaBreathe 23s ease-in-out infinite alternate }
+.nebula::after { inset:12%; background:radial-gradient(ellipse at 45% 50%,#9a76bc18,transparent 62%); filter:blur(12px); animation:nebulaBreathe 18s ease-in-out -7s infinite alternate-reverse }
+.nebula-heading { position:absolute; z-index:3; top:17px; left:15px; right:15px; display:flex; justify-content:center; align-items:center; pointer-events:none }
+.nebula-heading h2 { margin:0; font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.15em; color:var(--universe-light) }
+#nebulaBack { position:absolute; left:-3px; top:-11px; width:36px; height:36px; border:0; border-radius:50%; background:#ffffff09; color:var(--universe-muted); font-size:27px; pointer-events:auto }
+.nebula-camera,.nebula-world { position:absolute; inset:0; transform-origin:50% 50%; will-change:transform }
+.nebula-camera { transform:translate(var(--drift-x,0px),var(--drift-y,0px)) rotate(var(--drift-r,0deg)) }
+.nebula-dust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
+.nebula-dust circle { animation:universeTwinkle 5s ease-in-out var(--delay,0s) infinite alternate }
+.nebula-self { position:absolute; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:none; color:var(--universe-light) }
+#s-me .nebula-self-avatar { width:24px; height:24px; font-size:12px; background-color:var(--universe-violet); box-shadow:0 0 22px #967ac94d; transition:width 650ms var(--universe-spring),height 650ms var(--universe-spring),box-shadow .5s; border:1px solid #ddd0ff42 }
+.nebula.is-self .nebula-self-avatar { width:32px!important; height:32px!important; box-shadow:0 0 32px #b69de26b }
+.self-caption { position:absolute; top:42px; font-size:10px; color:var(--universe-muted); opacity:.7; transition:opacity .25s }
+.nebula.is-self .self-caption { opacity:0 }
+.nebula-orbits,.trait-orbits { position:absolute; inset:0; pointer-events:none }
+.companion-orbit,.trait-orbit { --x:50; --y:50; position:absolute; left:calc(var(--x)*1%); top:calc(var(--y)*1%); transform:translate(-50%,-50%); width:64px; min-height:44px; padding:0; background:none; border:0; color:var(--universe-light); pointer-events:auto; text-align:center; transition:left .8s var(--universe-spring),top .8s var(--universe-spring),opacity .35s,scale .65s var(--universe-spring); border-radius:18px }
+.orbit-float { display:flex; align-items:center; flex-direction:column; animation:orbitFloat var(--float-time,7s) ease-in-out var(--delay,0s) infinite alternate }
+.companion-orbit img { display:block; width:36px; height:36px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 1px #e6d5ff1a,0 4px 18px #06040b80 }
+.companion-orbit strong { margin-top:7px; font-size:11px; line-height:1.25; font-weight:500; white-space:nowrap }
+.companion-orbit small { display:flex; align-items:center; gap:3px; margin-top:3px; font-size:10px; line-height:1.3; color:var(--universe-muted) }
+.companion-orbit .heart-symbol { width:9px; height:9px; fill:var(--universe-rose) }
+.nebula.is-self .companion-orbit { left:50%; top:50%; opacity:0; scale:.2; pointer-events:none }
+.trait-orbit { width:86px; opacity:0; left:50%; top:50%; scale:.35; pointer-events:none }
+.nebula.is-self .trait-orbit { opacity:1; left:calc(var(--x)*1%); top:calc(var(--y)*1%); scale:1; pointer-events:auto; transition-delay:var(--enter-delay,0ms) }
+.trait-star { display:block; width:25px; height:25px; margin:0 auto 8px; color:var(--universe-light); opacity:var(--light,.18); filter:drop-shadow(0 0 var(--glow,0px) #ddc2ff); transition:opacity .8s,filter .8s,transform .4s }
+.trait-star svg { display:block; width:100%; height:100% }
+.trait-orbit strong { display:block; font-size:10px; line-height:1.3; font-weight:500; color:var(--universe-muted) }
+.trait-orbit[aria-pressed=true] strong { color:var(--universe-light) }
+.trait-orbit[aria-pressed=true] .trait-star { transform:scale(1.2) }
+.nebula-meta { min-height:44px; padding:12px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center }
+.nebula-meta p { margin:0; font-size:11px; line-height:1.4; color:var(--muted) }
+#starlightPreview { padding:2px 8px; border:0; background:none; font-family:inherit; font-size:11px; font-weight:600; line-height:1.4; color:var(--accent-text) }
+.universe-empty { position:absolute; left:24px; right:24px; bottom:38px; text-align:center; color:var(--universe-muted) }
+.universe-empty p { margin:0 0 10px; font-size:12px; line-height:1.5 }
+.universe-empty button { min-height:36px; border:0; background:none; color:var(--universe-light); font:600 12px/1.4 inherit }
+.nebula.is-self .universe-empty { display:none }
+.trait-insight { margin:6px 0 24px; padding:20px; border-radius:20px; background:var(--glass-tint); animation:universeReveal .35s ease both }
+.trait-insight h3 { margin:0 0 8px; font-size:17px; font-weight:600 }
+.trait-insight p { margin:0; color:var(--secondary); font-size:13px; line-height:1.65 }
+.trait-insight small { display:block; margin-top:12px; color:var(--muted); font-size:11px; line-height:1.5 }
+.brightness-scale { display:flex; align-items:center; gap:8px; margin-top:14px }
+.brightness-scale svg { width:16px; height:16px; color:var(--accent-text) }
+.me-chapters { margin-top:14px }
+.me-chapters h2 { margin:0 0 13px 6px; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:600 }
+.chapter-track { display:flex; gap:10px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:2px 0 8px }
+.chapter { flex:0 0 53%; min-width:160px; min-height:94px; padding:16px; border:0; border-radius:20px; background:var(--raised); color:var(--muted); text-align:left; scroll-snap-align:start }
+.chapter[aria-expanded=true] { background:color-mix(in srgb,var(--universe-violet) 20%,var(--surface)); color:var(--text) }
+.chapter small { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:10px; color:var(--muted) }
+.chapter svg { width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:1.6 }
+.chapter strong { font-size:15px; font-weight:600 }
+.chapter-panel { padding:18px 6px 6px; animation:universeReveal .3s ease both }
+.chapter-panel h3 { margin:0 0 8px; font-size:18px; font-weight:600 }
+.chapter-panel p { margin:0; color:var(--muted); font-size:13px; line-height:1.7 }
+.guest-me { text-align:center; padding-top:80px!important }
+.guest-me .sub { max-width:280px; margin:12px auto 24px; line-height:1.6 }
+.guest-universe-mark { display:grid; place-items:center; width:120px; height:120px; margin:0 auto 24px; border-radius:50%; color:var(--universe-light); font-size:48px; background:radial-gradient(circle,#7964be80,transparent 68%); filter:drop-shadow(0 0 15px #7964be55) }
+#s-bond { background:var(--universe-space); color:var(--universe-light); overscroll-behavior:contain }
+#bondContent { position:relative; min-height:100%; padding-bottom:32px; background:radial-gradient(ellipse 75% 350px at 10% 0,#23536b35,transparent),radial-gradient(ellipse 85% 400px at 100% 0,#75415d28,transparent) }
+.bond-top { padding:18px 16px 0; height:70px; display:flex; align-items:flex-start }
+.bond-top .back { width:44px; height:44px; color:var(--universe-light) }
+.bond-hero { text-align:center; padding:22px 20px 0; animation:universeReveal .5s ease both }
+.bond-pair { display:flex; justify-content:center; align-items:center; isolation:isolate; margin-bottom:22px }
+.bond-pair .acct-ava,.bond-pair>img { width:80px; height:80px; border-radius:50%; object-fit:cover; background-color:var(--universe-violet); border:2px solid var(--universe-space); box-shadow:none; font-size:32px }
+.bond-pair .acct-ava { z-index:1; margin-right:-16px }
+.bond-hero h1 { margin:0 0 25px; font-size:17px; font-weight:500 }
+.bond-score { display:block; font-size:58px; font-weight:400; line-height:1; letter-spacing:-.04em }
+.bond-score-label { display:block; margin-top:16px; font-size:12px; color:var(--universe-muted) }
+.bond-journey { position:relative; margin:24px 12px 0; height:170px }
+.bond-journey>svg { width:100%; height:auto; overflow:visible }
+.bond-journey .journey-label { font-size:10px; fill:var(--universe-muted); font-family:inherit; text-anchor:middle }
+.bond-journey .journey-active { fill:var(--universe-light) }
+.bond-progress { margin:4px 0 28px; text-align:center; font-size:12px; color:var(--universe-mint) }
+.bond-timeline { margin:0 20px 28px 30px; padding:0 0 0 26px; list-style:none }
+.bond-stage { position:relative; padding-bottom:22px }
+.bond-stage::before { content:""; position:absolute; left:-26px; top:10px; bottom:-10px; width:1px; background:#ffffff1c }
+.bond-stage:last-child::before { display:none }
+.bond-stage::after { content:""; position:absolute; left:-31px; top:5px; width:9px; height:9px; border-radius:50%; background:#494254; box-shadow:0 0 0 3px var(--universe-space) }
+.bond-stage.reached::after { background:var(--universe-mint); box-shadow:0 0 14px #8adbc64d,0 0 0 3px var(--universe-space) }
+.bond-range { display:block; margin-bottom:12px; font-size:11px; line-height:1.4; color:var(--universe-muted) }
+.bond-stage-card { padding:23px 20px; min-height:118px; border:1px solid #ffffff08; border-radius:24px; background:#ffffff04; color:var(--universe-muted) }
+.bond-stage.reached .bond-stage-card { background:var(--universe-card); color:var(--universe-light); border-color:#ffffff09 }
+.bond-stage-card h2 { font-size:22px; font-weight:500; margin:0 0 12px }
+.bond-stage-card p { margin:0; font-size:12px; line-height:1.7; color:var(--universe-muted) }
+.bond-actions { display:flex; flex-direction:column; align-items:center; gap:16px; padding:0 24px }
+.bond-actions .btn { width:100%; padding:14px }
+#bondRules { border:0; background:none; color:var(--universe-muted); padding:10px; font-size:12px }
+@keyframes orbitFloat { from {transform:translateY(-3px) rotate(-1.3deg)} to {transform:translateY(3px) rotate(1.3deg)} }
+@keyframes nebulaBreathe { from {transform:translate(-2%,-1%) rotate(-30deg) scale(1)} to {transform:translate(2%,2%) rotate(-20deg) scale(1.07)} }
+@keyframes universeTwinkle { from {opacity:.18} to {opacity:.65} }
+@keyframes universeReveal { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
+.app:not(.me-view) .nebula :is(.orbit-float,circle),.app:not(.me-view) .nebula::before,.app:not(.me-view) .nebula::after { animation-play-state:paused }
+@media(prefers-reduced-motion:reduce) {
+ .nebula *, .nebula::before,.nebula::after,.trait-insight,.chapter-panel,.bond-hero { animation:none!important; transition:none!important }
+ .nebula-camera { transform:none }
+}
+@media(max-width:350px) {
+ #s-me > .member-me { padding-inline:12px }
+ #s-me .pf { margin-bottom:24px }
+ .nebula { border-radius:24px }
+ .companion-orbit img { width:32px; height:32px }
+ .companion-orbit { width:56px }
+ .companion-orbit strong { font-size:10px }
+ .trait-orbit { width:72px }
+ .trait-orbit strong { font-size:9px }
+ .trait-star { width:20px; height:20px }
+ .bond-journey { height:146px }
+}

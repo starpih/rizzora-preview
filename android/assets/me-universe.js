@@ -1,0 +1,191 @@
+/* Editable Me universe framework. Trait analysis and later chapter rules are intentionally unassigned. */
+(() => {
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1C13.4 8.6 15.4 10.6 23 12c-7.6 1.4-9.6 3.4-11 11C10.6 15.4 8.6 13.4 1 12c7.6-1.4 9.6-3.4 11-11Z"/></svg>';
+  const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  const brightness = [.18,.34,.54,.76,1], glow = [0,3,7,12,19];
+  const keys = Object.keys(TRAITS), scores = Object.fromEntries(keys.map(k => [k,null]));
+  const samples = {value:10,spark:30,depth:50,warmth:70,play:90,charm:50};
+  const nebula = $('nebula'), world = $('nebulaWorld'), me = $('s-me');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let view = 'companions', selectedTrait = null, preview = false, chapter = 0;
+  let activeBond = null, meTop = 0, busy = false, transitionToken = 0;
+  let target = {x:0,y:0}, position = {x:0,y:0}, velocity = {x:0,y:0}, driftFrame = 0;
+  const userName = () => $('fName').value.trim() || 'You';
+  const initial = () => (userName()[0] || '?').toUpperCase();
+  const tier = score => score == null ? 0 : Math.min(5,Math.floor(Math.max(0,score)/20)+1);
+  function hydrateAvatars(){
+    document.querySelectorAll('#s-me .acct-ava,#s-bond .acct-ava').forEach(el => {
+      el.textContent = avatarSrc ? '' : initial();
+      el.style.backgroundImage = avatarSrc ? `url("${avatarSrc}")` : '';
+      el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center';
+    });
+  }
+  function contacts(){
+    if (!signedIn) return [];
+    let ledger = {}; try { ledger = JSON.parse(store.get('awww.relationships.v1') || '{}'); } catch {}
+    return CHARACTERS.filter(c => isReal(c) && ((ledger?.[c.id]?.counts?.visit || 0) > 0 || matches.find(m => m.id === c.id)?.msgs.some(m => m.from === 'me')))
+      .map(c => ({c,hearts:relationships.get(c.id).hearts}));
+  }
+  function paintDust(){
+    const random = rng(119);
+    $('nebulaDust').innerHTML = Array.from({length:75}, () => `<circle cx="${(random()*380).toFixed(1)}" cy="${(random()*380).toFixed(1)}" r="${(.35+random()*.65).toFixed(2)}" fill="#f9efff" opacity=".3" style="--delay:${(-random()*8).toFixed(1)}s"/>`).join('');
+  }
+  function paintCompanions(){
+    const list = contacts();
+    $('companionOrbits').innerHTML = list.map(({c,hearts}, i) => {
+      const start = list.length === 2 ? -130 : list.length >= 5 ? -112.5 : -90;
+      const angle = (start + i*360/list.length)*Math.PI/180;
+      // Only presentation mapping: closer existing Heartbeat produces a shorter radius.
+      const radius = (list.length >= 5 ? 31 : 36) - (list.length >= 5 ? 6 : 9)*Math.min(1,hearts/RelationshipRules.closerAt);
+      const x = 50 + Math.cos(angle)*radius, y = 50 + Math.sin(angle)*radius;
+      return `<button class="companion-orbit" data-companion="${c.id}" data-radius="${radius.toFixed(3)}" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)};--delay:${-i*1.3}s;--float-time:${7+i*.7}s" aria-label="Your relationship with ${esc(firstName(c))}, ${hearts} Heartbeat"><span class="orbit-float"><img src="${c.avatar}" alt=""><strong>${esc(firstName(c))}</strong><small>${HEART_SVG}${hearts}</small></span></button>`;
+    }).join('');
+    $('companionOrbits').inert = view === 'self';
+    $('universeEmpty').hidden = !!list.length || view === 'self';
+    $('universeCaption').textContent = view === 'self' ? (preview ? 'Preview · sample starlight, not an assessment' : 'Your traits are still taking shape. Tap a star.') : list.length ? `${list.length} companion${list.length===1?'':'s'} · Tap yourself to explore your vibe` : 'Tap yourself to discover your inner universe';
+  }
+  function paintTraits(){
+    $('traitOrbits').innerHTML = keys.map((key,i) => {
+      const angle = (-90+i*60)*Math.PI/180, score = (preview ? samples : scores)[key], level = tier(score);
+      return `<button class="trait-orbit" data-trait="${key}" data-brightness="${level}" style="--x:${50+Math.cos(angle)*31};--y:${50+Math.sin(angle)*31};--light:${brightness[Math.max(0,level-1)]};--glow:${glow[Math.max(0,level-1)]}px;--enter-delay:${i*35}ms" aria-pressed="${selectedTrait===key}" aria-label="${TRAITS[key][1]}, ${level ? `brightness ${level} of 5${preview?', preview':''}` : 'not revealed yet'}"><span class="orbit-float" style="--delay:${-i*.7}s;--float-time:${8+i}s"><span class="trait-star">${STAR}</span><strong>${TRAITS[key][1]}</strong></span></button>`;
+    }).join('');
+    $('traitOrbits').inert = view !== 'self';
+    const info = $('traitInsight'); info.hidden = !selectedTrait || view !== 'self';
+    if (!info.hidden){
+      const [,title,description] = TRAITS[selectedTrait], level = tier((preview?samples:scores)[selectedTrait]);
+      info.innerHTML = `<h3>${title}</h3><p>${description}</p><div class="brightness-scale" aria-label="Five star brightness levels">${brightness.map((b,i) => `<span style="opacity:${b};filter:drop-shadow(0 0 ${glow[i]}px var(--accent-text))">${STAR}</span>`).join('')}</div><small>${level ? `${preview?'Preview · ':''}Starlight ${level} of 5` : 'Not revealed yet · Your conversations will help this star take shape.'}</small>`;
+    }
+  }
+  function paintChapters(){
+    $('chapterTrack').innerHTML = Array.from({length:4},(_,i) => `<button class="chapter" data-chapter="${i}" aria-expanded="${chapter===i}" aria-controls="chapterPanel"><small><span>0${i+1} · ${i?'Locked':'Open'}</span>${i?LOCK:STAR}</small><strong>${i?'Chapter 0'+(i+1):'Who you are'}</strong></button>`).join('');
+    $('chapterPanel').innerHTML = chapter === 0 ? '<h3>Who you are</h3><p>Your story is still taking shape. Every conversation is a chance to discover a little more of yourself.</p>' : `<h3>Chapter 0${chapter+1}</h3><p>A new part of your story will open as you grow. For now, this chapter is waiting for you.</p>`;
+  }
+  function render(){
+    const vip = signedIn && !!premium;
+    $('meMembership').innerHTML = vip ? '<img src="assets/premium-crown.svg" alt="">Premium' : 'Free Plan';
+    $('meMembership').classList.toggle('vip',vip);
+    $('meMembership').setAttribute('aria-label',vip?'View your Premium plan':'Upgrade to Premium');
+    if (!signedIn){ view='companions'; selectedTrait=null; activeBond=null; preview=false; }
+    nebula.classList.toggle('is-self',view==='self');
+    $('nebulaSelf').setAttribute('aria-expanded',view==='self');
+    $('nebulaSelf').setAttribute('aria-label',view==='self'?'Back to your companions':'Explore your six traits');
+    $('nebulaBack').hidden=view!=='self';
+    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your universe';
+    $('starlightPreview').hidden=view!=='self';
+    $('starlightPreview').textContent=preview?'Back to my starlight':'Preview starlight';
+    $('starlightPreview').setAttribute('aria-pressed',preview);
+    paintCompanions(); paintTraits(); hydrateAvatars();
+  }
+  function setView(next,push=true){
+    if (!signedIn || busy) return;
+    if (push){
+      if(next==='companions' && history.state?.meUniverse?.view==='self'){ history.back(); return; }
+      history.replaceState({meUniverse:{view}},'');
+      history.pushState({meUniverse:{view:next}},'');
+    }
+    view=next; if(view!=='self')selectedTrait=null;
+    // Preserve orbit nodes during the switch so their positions can animate inward.
+    nebula.classList.toggle('is-self',view==='self');
+    $('companionOrbits').inert=view==='self';$('traitOrbits').inert=view!=='self';
+    $('nebulaSelf').setAttribute('aria-expanded',view==='self');
+    $('nebulaSelf').setAttribute('aria-label',view==='self'?'Back to your companions':'Explore your six traits');
+    $('nebulaTitle').textContent=view==='self'?'Your inner universe':'Your universe';
+    $('nebulaBack').hidden=view!=='self';$('starlightPreview').hidden=view!=='self';
+    $('traitInsight').hidden=!selectedTrait||view!=='self';
+    $('universeEmpty').hidden=contacts().length>0||view==='self';
+    $('universeCaption').textContent=view==='self'?(preview?'Preview · sample starlight, not an assessment':'Your traits are still taking shape. Tap a star.'):`${contacts().length} companions · Tap yourself to explore your vibe`;
+    if(view==='companions')$('nebulaSelf').focus({preventScroll:true});
+  }
+  async function zoomToCompanion(cid){
+    if(busy || !signedIn)return;
+    busy=true; const token=++transitionToken;
+    meTop=me.scrollTop;
+    const button=$('companionOrbits').querySelector(`[data-companion="${cid}"]`);
+    const origin=button?`${button.style.getPropertyValue('--x')}% ${button.style.getPropertyValue('--y')}%`:'50% 50%';
+    world.style.transformOrigin=origin;
+    if(!motion.matches){
+      const animation=world.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.9)',opacity:0}],{duration:420,easing:'cubic-bezier(.22,.8,.3,1)',fill:'forwards'});
+      await animation.finished.catch(()=>{});
+    }
+    if(token!==transitionToken || !signedIn || !me.classList.contains('on')){busy=false;world.getAnimations().forEach(a=>a.cancel());return;}
+    busy=false;openBond(cid,true);
+  }
+  function stageIcon(kind,color){
+    if(kind==='moon')return `<path d="M7-13a14 14 0 1 0 9 20A13 13 0 0 1 7-13" fill="${color}"/>`;
+    if(kind==='star')return `<path d="m0-15 5 9 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="${color}"/>`;
+    return `<path d="M0-5C-14-22-24 1-8 4c-10 17 14 23 12 6C21 19 23-6 8-4c8-17-15-20-8-1Z" fill="${color}"/>`;
+  }
+  function paintBond(cid){
+    const c=byId(cid),s=relationships.get(cid),level=RelationshipRules.level(s.hearts),closer=level.number>=2;
+    const progress=Math.min(1,s.hearts/RelationshipRules.closerAt),pct=Math.round(progress*100);
+    $('bondContent').innerHTML=`<header class="bond-top"><button class="back" id="bondBack" aria-label="Back to your universe"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></header><div class="bond-hero"><div class="bond-pair"><span class="acct-ava" aria-label="Your avatar"></span><img src="${c.avatar}" alt="${esc(c.name)}"></div><h1>You & ${esc(firstName(c))}</h1><strong class="bond-score">${s.hearts}</strong><span class="bond-score-label">Heartbeat</span></div>
+      <div class="bond-journey" role="progressbar" aria-label="${closer?'Closer reached':'Progress to Closer'}" aria-valuemin="0" aria-valuemax="300" aria-valuenow="${Math.min(300,s.hearts)}"><svg viewBox="0 0 380 160" aria-hidden="true"><defs><linearGradient id="bondArc"><stop stop-color="#94d5ee"/><stop offset="1" stop-color="#8adbc6"/></linearGradient><filter id="bondGlow"><feGaussianBlur stdDeviation="4"/></filter></defs><path d="M30 35 Q190 160 350 35" stroke="#ffffff10" stroke-width="2" fill="none"/><path d="M30 35 Q190 160 350 35" pathLength="100" stroke="url(#bondArc)" stroke-dasharray="${progress*50} 100" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g transform="translate(30 35)">${stageIcon('flower','#94d5ee')}<text class="journey-label journey-active" y="38">Be friend</text></g><g transform="translate(190 98)"><g opacity="${closer?.65:.12}" filter="url(#bondGlow)">${stageIcon('star','#8adbc6')}</g><g opacity="${closer?1:.35}">${stageIcon('star','#8adbc6')}</g><text class="journey-label${closer?' journey-active':''}" y="39">Closer</text></g><g transform="translate(350 35)">${stageIcon('moon','#514a61')}<text class="journey-label" x="-10" y="38">To come</text></g></svg></div>
+      <p class="bond-progress">${closer?'Lv2 · Closer reached':`${pct}% · ${300-s.hearts} to Closer`}</p>
+      <ol class="bond-timeline"><li class="bond-stage reached"><span class="bond-range">0–299 Heartbeat</span><div class="bond-stage-card"><h2>Be friend</h2><p>Every little hello is part of your story.</p></div></li><li class="bond-stage${closer?' reached':''}"><span class="bond-range">300+ Heartbeat</span><div class="bond-stage-card"><h2>Closer</h2><p>${closer?'A new chapter, as you grow closer.':'A little more time together. This chapter is waiting to open.'}</p></div></li><li class="bond-stage"><span class="bond-range">A future milestone</span><div class="bond-stage-card"><h2>A chapter to come</h2><p>Your next chapter is still unwritten.</p></div></li></ol>
+      <div class="bond-actions"><button id="bondChat" class="btn amber">Chat with ${esc(firstName(c))}</button><button id="bondRules">How Heartbeat grows</button></div>`;
+    hydrateAvatars();
+    $('bondBack').onclick=()=>history.state?.meUniverse?.view==='bond'?history.back():returnToMap();
+    $('bondRules').onclick=()=>openRelationshipDrawer(cid);
+    $('bondChat').onclick=()=>{
+      if(!matches.some(m=>m.id===cid))matches.unshift(seedThread(c));
+      history.pushState({meUniverse:{view:'chat',cid}},'');
+      openThread(cid,{from:'bond',id:cid});
+    };
+  }
+  function openBond(cid,push=true){
+    if(!signedIn || !contacts().some(item=>item.c.id===cid))return;
+    if(push){
+      history.replaceState({meUniverse:{view}},'');
+      history.pushState({meUniverse:{view:'bond',cid}},'');
+    }
+    activeBond=cid;paintBond(cid);show('bond');$('s-bond').scrollTop=0;
+    $('bondBack').focus({preventScroll:true});
+  }
+  function returnToMap(next='companions'){
+    const cid=activeBond; activeBond=null;threadReturnTo=null;view=next;
+    show('me');me.scrollTop=meTop;
+    world.getAnimations().forEach(a=>a.cancel());
+    if(cid && !motion.matches)world.animate([{transform:'scale(1.9)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:440,easing:'cubic-bezier(.22,.8,.3,1)'});
+    const focus=cid?$('companionOrbits').querySelector(`[data-companion="${cid}"]`):$('nebulaSelf');focus?.focus({preventScroll:true});
+  }
+  function handlePopState(event){
+    const state=event.state?.meUniverse;
+    if(event.state?.exploreChat || event.state?.companionProfile || threadReturnTo?.from==='discover')return false;
+    if(!state){
+      if(activeBond || (view==='self' && me.classList.contains('on')) || threadReturnTo?.from==='bond'){returnToMap();return true;}
+      return false;
+    }
+    if(!signedIn){view='companions';show('me');return true;}
+    if(state.view==='bond')openBond(state.cid,false);
+    else if(state.view==='chat'){
+      const c=byId(state.cid);if(!c)return false;
+      if(!matches.some(m=>m.id===c.id))matches.unshift(seedThread(c));
+      openThread(c.id,{from:'bond',id:c.id});
+    }else if(activeBond || $('s-bond').classList.contains('on') || threadReturnTo?.from==='bond')returnToMap(state.view);
+    else {show('me');setView(state.view,false);}
+    return true;
+  }
+  function drift(){
+    driftFrame=0;if(motion.matches || !me.classList.contains('on'))return;
+    for(const axis of ['x','y']){velocity[axis]=(velocity[axis]+(target[axis]-position[axis])*.045)*.8;position[axis]+=velocity[axis];}
+    $('nebulaCamera').style.setProperty('--drift-x',position.x.toFixed(3)+'px');
+    $('nebulaCamera').style.setProperty('--drift-y',position.y.toFixed(3)+'px');
+    $('nebulaCamera').style.setProperty('--drift-r',(position.x*.07).toFixed(3)+'deg');
+    if(Math.abs(target.x-position.x)+Math.abs(target.y-position.y)+Math.abs(velocity.x)+Math.abs(velocity.y)>.02)driftFrame=requestAnimationFrame(drift);
+  }
+  function aim(x,y){target={x,y};if(!driftFrame && !motion.matches)driftFrame=requestAnimationFrame(drift);}
+  nebula.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;const rect=nebula.getBoundingClientRect();aim((event.clientX-rect.left-rect.width/2)*.024,(event.clientY-rect.top-rect.height/2)*.024);});
+  nebula.addEventListener('pointerleave',()=>aim(0,0));
+  $('nebulaSelf').onclick=()=>setView(view==='self'?'companions':'self');
+  $('nebulaBack').onclick=()=>setView('companions');
+  $('companionOrbits').onclick=event=>{const el=event.target.closest('[data-companion]');if(el)zoomToCompanion(el.dataset.companion);};
+  $('traitOrbits').onclick=event=>{const el=event.target.closest('[data-trait]');if(!el)return;selectedTrait=selectedTrait===el.dataset.trait?null:el.dataset.trait;paintTraits();$('traitOrbits').querySelector(`[data-trait="${el.dataset.trait}"]`)?.focus({preventScroll:true});};
+  $('starlightPreview').onclick=()=>{preview=!preview;render();};
+  $('universeExplore').onclick=()=>{meetMode='discover';show('discover');};
+  $('meMembership').onclick=()=>show('plans');
+  $('chapterTrack').onclick=event=>{const el=event.target.closest('[data-chapter]');if(!el)return;chapter=+el.dataset.chapter;const left=$('chapterTrack').scrollLeft;paintChapters();$('chapterTrack').scrollLeft=left;$('chapterTrack').querySelector(`[data-chapter="${chapter}"]`).focus({preventScroll:true});};
+  window.MeUniverse={render,handlePopState,onScreen(tab){if(tab!=='me'){++transitionToken;busy=false;cancelAnimationFrame(driftFrame);driftFrame=0;world.getAnimations().forEach(a=>a.cancel());}},
+    setTraitScores(next){for(const k of keys)scores[k]=Number.isFinite(next[k])?Math.min(100,Math.max(0,next[k])):null;preview=false;render();}};
+  paintDust();paintChapters();render();
+})();

@@ -984,6 +984,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 </style>
 <link rel="stylesheet" href="assets/android-ui.css?v=6320e8c143">
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
+<link rel="stylesheet" href="assets/me-universe.css?v=a59c01e588">
 </head>
 <body>
 <template id="chrisTools">
@@ -1005,6 +1006,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
       <div class="brand" role="img" aria-label="awww"><img src="assets/awww-purple-pink.png" alt=""></div>
     </div>
     <div class="top-actions">
+        <button class="pf-gear" id="pfGear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="pill theme-ico" id="themeBtn" aria-label="Switch to light mode"></button>
       <button class="pill" id="bell" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bellBadge" hidden>0</span></button>
       <button class="pill" id="guestPremium" aria-label="Explore Premium"><img width="19" height="19" src="assets/premium-crown.svg" alt="">Premium</button>
@@ -1047,37 +1049,34 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
     <section class="screen" id="s-thread"><div class="thread" id="thread"></div></section>
     <section class="screen" id="s-profile"><div class="pr" id="profile"></div></section>
 
-    <section class="screen" id="s-me"><div class="pad guest-me"><h1 class="h">Me</h1><p class="sub">Sign in to see your profile and constellation.</p><button id="meSignIn" class="btn amber">Sign in</button></div><div class="pad member-me">
-      <div class="pf">
-        <div class="pf-ava"><button class="acct-ava pf-ava-btn" id="pfAvaBtn" aria-label="Change profile photo">X</button><button class="pf-cam" id="pfCam" aria-label="Change photo"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button></div>
-        <div class="pf-meta">
+    <section class="screen" id="s-me">
+      <div class="pad guest-me"><div class="guest-universe-mark" aria-hidden="true">✦</div><h1 class="h">Your universe awaits</h1><p class="sub">A place for you, and the connections that bring you closer.</p><button id="meSignIn" class="btn amber">Sign in to explore</button></div>
+      <div class="pad member-me">
+        <div class="pf">
+          <button class="acct-ava pf-ava-btn" id="pfAvaBtn" aria-label="Change profile photo">X</button>
           <h1 class="pf-name">xumei mu</h1>
-          <div class="lvl"><span class="lvl-pill">Lvl 1</span><span class="lvl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="300" aria-valuenow="165" aria-label="Level progress"><i style="width:55%"></i></span></div>
-          <div class="lvl-xp">165 / 300 XP to Level 2</div>
+          <div class="me-identity-meta"><button id="meMembership" class="me-membership">Free Plan</button><span class="me-level" title="165 / 300 XP to Level 2">Lv 1 <i aria-hidden="true"><span></span></i></span></div>
         </div>
-        <button class="pf-gear" id="pfGear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <section class="nebula" id="nebula" aria-label="Your universe">
+          <div class="nebula-heading"><button id="nebulaBack" aria-label="Back to companions" hidden>‹</button><h2 id="nebulaTitle">Your universe</h2></div>
+          <div class="nebula-camera" id="nebulaCamera"><div class="nebula-world" id="nebulaWorld">
+            <svg class="nebula-dust" id="nebulaDust" viewBox="0 0 380 380" aria-hidden="true"></svg>
+            <div class="nebula-orbits" id="companionOrbits"></div>
+            <div class="trait-orbits" id="traitOrbits" inert></div>
+            <button class="nebula-self" id="nebulaSelf" aria-label="Explore your six traits" aria-expanded="false"><span class="acct-ava nebula-self-avatar">X</span><span class="self-caption">You</span></button>
+          </div></div>
+          <div id="universeEmpty" class="universe-empty" hidden><p>Your first connection starts with a hello.</p><button id="universeExplore">Explore companions ↗</button></div>
+        </section>
+        <div class="nebula-meta"><p id="universeCaption"></p><button id="starlightPreview" hidden aria-pressed="false">Preview starlight</button></div>
+        <section class="trait-insight" id="traitInsight" aria-live="polite" hidden></section>
+        <section class="me-chapters" aria-labelledby="chaptersHeading">
+          <h2 id="chaptersHeading">Your chapters</h2>
+          <div class="chapter-track" id="chapterTrack" role="group" aria-label="Your themes"></div>
+          <section id="chapterPanel" class="chapter-panel" aria-live="polite"></section>
+        </section>
       </div>
-
-      <h2 class="sec-lbl">Your vibe</h2>
-      <div class="vibe">
-        <h3><svg class="vibe-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="vibeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFE3F4"/><stop offset="1" stop-color="#F28AD3"/></linearGradient></defs><path class="v-big" d="M10 3.5c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6Z"/><path class="v-sm" d="M18.5 13.5c.25 1.8 1.2 2.75 3 3-1.8.25-2.75 1.2-3 3-.25-1.8-1.2-2.75-3-3 1.8-.25 2.75-1.2 3-3Z"/><path class="v-xs" d="M18 2.5c.15 1.1.75 1.7 1.8 1.8-1.05.15-1.65.75-1.8 1.8-.15-1.05-.75-1.65-1.8-1.8 1.05-.1 1.65-.7 1.8-1.8Z"/></svg>Analyzing…</h3>
-        <p class="vibe-q">“Your type is taking shape”</p>
-        <small>Learning from your conversations…</small>
-      </div>
-      <div class="sky" id="sky"></div>
-      <div class="sky-cap"><span id="skyName">Unnamed constellation · 0 of 6 stars lit</span><button class="sky-prev" id="skyPreview">Preview a lit sky</button></div>
-      <p class="radar-cap" id="traitInfo">Tap a star to see what it measures</p>
-
-      <details class="who" open>
-        <summary>Who you are</summary>
-        <p>You’re someone still exploring, and that “not settled yet” isn’t being lost. It means you’re genuinely searching. All six of your traits start from the same point right now, but that’s exactly where every story begins. Keep talking, and we’ll show you who’s taking shape.</p>
-      </details>
-      <div class="lock"><span aria-hidden="true">🔒</span><b>???</b><span>Unlocks at Level 5</span></div>
-      <div class="lock"><span aria-hidden="true">🔒</span><b>???</b><span>Unlocks at Level 10</span></div>
-      <div class="lock"><span aria-hidden="true">🔒</span><b>???</b><span>Unlocks at Level 15</span></div>
-      <div class="lock"><span aria-hidden="true">🔒</span><b>???</b><span>Unlocks at Level 25</span></div>
-
-    </div></section>
+    </section>
+    <section class="screen" id="s-bond" aria-label="Companion intimacy"><div id="bondContent"></div></section>
 
     <section class="screen" id="s-notifs"><div class="pad">
       <div class="st-head"><button class="back" id="ntBack" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>Notifications</h1></div>
@@ -1934,8 +1933,8 @@ function openThread(id, returnTo = null){
     $("msgIn").value = suggestion.textContent;
     $("msgIn").focus({preventScroll:true});
   };
-  $("back").setAttribute("aria-label", returnTo?.from === "discover" ? "Back to Explore" : "Back to chats");
-  $("back").onclick = () => returnTo?.from === "discover" ? history.back() : show("chats");
+  $("back").setAttribute("aria-label", returnTo?.from === "discover" ? "Back to Explore" : returnTo?.from === "bond" ? "Back to your relationship" : "Back to chats");
+  $("back").onclick = () => ["discover","bond"].includes(returnTo?.from) ? history.back() : show("chats");
   $("thAva").onclick = () => openProfile(id);
   if (hasMoments){
     $("thAva").title = `View Chris’s profile · ${Math.round(remaining)}% stamina`;
@@ -2275,6 +2274,7 @@ function setPreviewAccount(state){
   if (screen === "profile" && profileReading?.from === "discover") updateProfileAction(profileReading.id, true);
   else if (!signedIn && screen === "profile") history.back();
   else if (!signedIn && screen === "thread") show("chats");
+  else if (!signedIn && screen === "bond") show("me");
   else if (!signedIn && ["notifs","settings","records"].includes(screen)) show(screen === "settings" ? "me" : "shop");
   else if (screen === "chats") renderChats();
   if (signedIn && premium){
@@ -2322,6 +2322,7 @@ function renderMe(){
   $("shopBadge").textContent = !signedIn ? "Not signed in" : vip ? "Premium" : "Free Account";
   $("shopBadge").classList.toggle("vip", vip);
   $("goPlans").textContent = vip ? "View Plan" : "Become Premium, get 60K st/month";
+  window.MeUniverse?.render();
 }
 $("goPlans").onclick = () => show("plans");
 $("recLink").onclick = () => show("records");
@@ -2339,54 +2340,8 @@ const TRAITS = {
   play:["🎈","Playfulness","Teasing, banter, and not taking everything too seriously."],
   charm:["✨","Charm","The pull you have on people: wit, style, and a little mystery."]
 };
-/* ---------- Your vibe: personal constellation ---------- */
-/* each trait is a star; it brightens with its score, and two lit neighbours join with a line */
-const STAR_POS = { value:[124,46], spark:[236,64], depth:[254,166], warmth:[166,196], play:[66,186], charm:[48,96] };
-const STAR_EDGES = [["charm","value"],["value","spark"],["spark","depth"],["depth","warmth"],["warmth","play"],["value","warmth"]];
-const MY_SCORES = { value:null, spark:null, depth:null, warmth:null, play:null, charm:null };   /* filled in as conversations are analysed */
-const PREVIEW = { scores:{ value:62, spark:80, depth:55, warmth:92, play:70, charm:48 }, name:"The Quiet Flame" };
-let trait = null, skyPreview = false;
-function renderSky(){
-  const sc = skyPreview ? PREVIEW.scores : MY_SCORES, lit = k => sc[k] != null && sc[k] >= 40;
-  const r = rng(77), dust = Array.from({ length:46 }, () =>
-    `<circle class="dust${r() > .55 ? " tw" : ""}" cx="${(r() * 300).toFixed(1)}" cy="${(r() * 250).toFixed(1)}" r="${(.4 + r() * .9).toFixed(2)}" fill="#fff" opacity="${(.15 + r() * .45).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(2)}s"/>`).join("");
-  const lines = STAR_EDGES.map(([a, b]) => { const [x1, y1] = STAR_POS[a], [x2, y2] = STAR_POS[b], on = lit(a) && lit(b);
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${on ? "sl on" : "sl"}"/>`; }).join("");
-  const stars = Object.keys(STAR_POS).map(k => {
-    const [x, y] = STAR_POS[k], v = sc[k], on = lit(k), sel = trait === k, rad = on ? 2.6 + v / 100 * 3.6 : 2.4;
-    const spark = on ? `<path class="s-ray" d="M${x} ${y - rad * 3.2}L${x + rad * .5} ${y}L${x} ${y + rad * 3.2}L${x - rad * .5} ${y}Z M${x - rad * 3.2} ${y}L${x} ${y + rad * .5}L${x + rad * 3.2} ${y}L${x} ${y - rad * .5}Z"/>` : "";
-    return `<g class="star${on ? " lit" : ""}${sel ? " sel" : ""}" data-k="${k}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${TRAITS[k][1]}${on ? `, ${v}` : ", not revealed yet"}">
-      <circle class="s-hit" cx="${x}" cy="${y}" r="24"/>
-      <circle class="s-halo" cx="${x}" cy="${y}" r="${on ? 10 + v / 100 * 10 : 9}" style="opacity:${on ? (.25 + v / 100 * .55).toFixed(2) : .18}"/>
-      ${sel ? `<circle class="s-ring" cx="${x}" cy="${y}" r="${rad + 9}"/>` : ""}
-      ${spark}<circle class="s-core${on ? "" : " tw"}" cx="${x}" cy="${y}" r="${rad.toFixed(2)}"/>
-      <text class="s-lbl" x="${x}" y="${y + (y > 180 ? -16 : 24)}">${TRAITS[k][1]}</text></g>`;
-  }).join("");
-  $("sky").innerHTML = `<svg viewBox="0 0 300 250" role="group" aria-label="Your personal constellation">
-    <defs><radialGradient id="sHalo"><stop offset="0" stop-color="#FFE3F4" stop-opacity=".95"/><stop offset=".35" stop-color="#EA4EB8" stop-opacity=".45"/><stop offset="1" stop-color="#EA4EB8" stop-opacity="0"/></radialGradient>
-      <linearGradient id="sLine" x1="0" x2="1"><stop offset="0" stop-color="#F28AD3"/><stop offset="1" stop-color="#F5C25E"/></linearGradient></defs>
-    ${dust}${lines}${stars}</svg>`;
-  const n = Object.keys(sc).filter(lit).length;
-  $("skyName").textContent = skyPreview ? `${PREVIEW.name} · ${n} of 6 stars lit (preview)` : `Unnamed constellation · ${n} of 6 stars lit`;
-  $("skyPreview").textContent = skyPreview ? "Back to my sky" : "Preview a lit sky";
-  $("sky").querySelectorAll(".star").forEach(g => {
-    g.onclick = () => pickStar(g.dataset.k);
-    g.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pickStar(g.dataset.k); } };
-  });
-  showStarInfo();
-}
-function showStarInfo(){
-  const info = $("traitInfo");
-  if (!trait){ info.className = "radar-cap"; info.textContent = "Tap a star to see what it measures"; return; }
-  const [e, n, d] = TRAITS[trait], v = (skyPreview ? PREVIEW.scores : MY_SCORES)[trait];
-  info.className = "trait-info";
-  info.innerHTML = `<b>${e} ${n}</b>${d} <span>${v != null ? `Brightness ${v} / 100` : "Still dim: keep chatting and this star will start to glow."}</span>`;
-}
-function pickStar(k){ trait = trait === k ? null : k; renderSky(); }
-$("skyPreview").onclick = () => { skyPreview = !skyPreview; renderSky(); };
-renderSky();
-$("pfCam").onclick = $("pfAvaBtn").onclick = () => $("avaFile").click();
-$("pfGear").onclick = () => show("settings");
+$("pfAvaBtn").onclick = () => $("avaFile").click();
+$("pfGear").onclick = () => signedIn ? show("settings") : requestDemoLogin("Sign in to manage your profile.", () => show("settings"));
 
 /* ---------- Stamina ---------- */
 const PACKS = [
@@ -2535,6 +2490,7 @@ function returnFromProfile(){
 }
 window.addEventListener("popstate", event => {
   if (profileReading){ returnFromProfile(); return; }
+  if (window.MeUniverse?.handlePopState(event)) return;
   if (event.state?.exploreChat){
     const state = event.state.exploreChat;
     openExploreChat(state.id, state, false);
@@ -3208,9 +3164,10 @@ function syncModeSw(tab){ document.querySelectorAll(".mode-sw button").forEach(b
 
 
 function show(tab){
+  $("app").classList.toggle("me-view", tab === "me");
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + tab));
-  const navTab = tab === "discover" ? "meet" : ["touch","gacha","album"].includes(tab) ? "play" : tab === "settings" ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
-  $("app").classList.toggle("immersive", tab === "thread" || tab === "profile" || tab === "touch");
+  const navTab = tab === "discover" ? "meet" : ["touch","gacha","album"].includes(tab) ? "play" : ["settings","bond"].includes(tab) ? "me" : (tab === "thread" || tab === "profile") ? "chats" : (tab === "stamina" || tab === "plans" || tab === "records") ? "shop" : tab;
+  $("app").classList.toggle("immersive", tab === "thread" || tab === "profile" || tab === "touch" || tab === "bond");
   document.querySelectorAll("#tabs .tab").forEach((button, index) => {
     const selected = button.dataset.tab === navTab;
     button.classList.toggle("on", selected);
@@ -3238,6 +3195,7 @@ function show(tab){
   if (tab === "discover") renderDiscover();
   if (tab === "me" || tab === "shop") renderMe();
   if (tab === "meet") syncVideos(); else stage.querySelectorAll("video").forEach(v => v.pause());
+  window.MeUniverse?.onScreen(tab);
 }
 $("tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) show(t.dataset.tab === "meet" ? meetMode : t.dataset.tab); });
 $("bell").onclick = () => signedIn ? show("notifs") : requestDemoLogin("Sign in to see your notifications.");
@@ -3250,5 +3208,6 @@ $("previewAccount").onchange = e => setPreviewAccount(e.target.value);
 renderDeck();
 </script>
 <script src="assets/chat-relationship.js?v=c3c85fa136"></script>
+<script src="assets/me-universe.js?v=662eb76fcd"></script>
 </body>
 </html>
