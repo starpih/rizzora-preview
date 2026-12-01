@@ -3,15 +3,38 @@
   const flow=AuthPreview.create();
   let step='welcome', email='';
   const error=$('authError'), terms=$('authTerms');
-  function clearError(){error.hidden=true;$('authConsent').classList.remove('has-error');$('authEmail').removeAttribute('aria-invalid');$('authCode').removeAttribute('aria-invalid')}
+  const consentHint = $('authConsentHint');
+  const previewNote = $('authPreviewNote');
+  let shakeAnimation;
+
+  function clearError() {
+    error.hidden = true;
+    consentHint.hidden = true;
+    previewNote.hidden = false;
+    terms.removeAttribute('aria-invalid');
+    terms.removeAttribute('aria-describedby');
+    shakeAnimation?.cancel();
+    $('authEmail').removeAttribute('aria-invalid');
+    $('authCode').removeAttribute('aria-invalid');
+  }
   function fail(message,field){
     error.textContent=message;error.hidden=false;
     if(field){field.setAttribute('aria-invalid','true');field.focus({preventScroll:true})}
   }
-  function consent(){
-    if(terms.checked)return true;
-    fail('Please agree to the Privacy Policy and Terms of Service to continue.');
-    $('authConsent').classList.add('has-error');terms.focus();return false;
+  function consent() {
+    if (terms.checked) return true;
+    previewNote.hidden = true;
+    consentHint.hidden = false;
+    terms.setAttribute('aria-invalid', 'true');
+    terms.setAttribute('aria-describedby', 'authConsentHint');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shakeAnimation?.cancel();
+      shakeAnimation = terms.animate(
+        [0, -4, 4, -3, 2, 0].map(x => ({transform: `translateX(${x}px)`})),
+        {duration: 320, easing: 'ease-in-out'}
+      );
+    }
+    return false;
   }
   function tick(){
     const seconds=flow.remaining(email);
@@ -36,7 +59,10 @@
     toast(`${provider} sign-in preview complete. No real account is connected.`);
   }
   function reset(){flow.reset();email='';terms.checked=false;$('authEmailForm').reset();$('authCodeForm').reset();view('welcome')}
-  $('authEmailStart').onclick=()=>view('email');
+  $('authEmailStart').onclick = () => {
+    clearError();
+    if (consent()) view('email');
+  };
   $('authBack').onclick=()=>view(step==='code'?'email':'welcome');
   $('authChangeEmail').onclick=()=>view('email');
   document.querySelectorAll('[data-auth-provider]').forEach(button=>button.onclick=()=>{
@@ -49,9 +75,9 @@
   terms.addEventListener('change',clearError);
   $('authEmailForm').onsubmit=event=>{
     event.preventDefault();clearError();
+    if (!consent()) return;
     const input=$('authEmail');
     if(!input.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())){fail('Enter a valid email address.',input);return}
-    if(!consent())return;
     const result=flow.issue(input.value);
     if(!result.ok){fail(result.reason==='cooldown'?`Please wait ${result.seconds}s before requesting another code.`:'Enter a valid email address.',input);return}
     email=input.value.trim().toLowerCase();$('authCode').value='';view('code');
@@ -68,6 +94,7 @@
     complete('Email');
   };
   document.querySelectorAll('[data-auth-legal]').forEach(button=>button.onclick=()=>{
+    clearError();
     fail(`${button.dataset.authLegal} is not included in this preview. The final document will open here.`);
   });
   setInterval(()=>{if(!signedIn && step==='code')tick()},1000);
