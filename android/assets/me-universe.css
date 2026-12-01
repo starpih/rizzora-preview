@@ -147,7 +147,7 @@
 #s-me .me-membership { min-height:24px; padding:3px 11px; font-size:11px; font-weight:600 }
 .me-upgrade { display:flex; justify-content:center; align-items:center; gap:9px; width:100%; min-height:44px; margin:0 0 16px; padding:8px 16px; border:0; border-radius:99px; background:linear-gradient(108deg,#c99b4d 0%,#efca7e 28%,#ffe8ae 55%,#d8a957 100%); color:#39260e; box-shadow:inset 0 1px 0 #fff1bf91,0 5px 16px #1c140f42; font:inherit; font-size:13px; font-weight:700 }
 .me-upgrade img { width:18px; height:18px; object-fit:contain; filter:brightness(0); opacity:.8 }
-.universe-preview { display:block; width:100%; padding:12px 14px; overflow:hidden; text-align:left; border:0; border-radius:21px; color:var(--universe-light); background:radial-gradient(ellipse at 35% 65%,#302547 0%,transparent 66%),radial-gradient(ellipse at 83% 27%,#1c324b 0%,transparent 61%),linear-gradient(152deg,#101020,#090b19 60%,#0b0e1c); font:inherit }
+.universe-preview { display:block; width:100%; padding:12px 14px; overflow:hidden; text-align:left; border:0; border-radius:21px; color:var(--universe-light); background:radial-gradient(ellipse at 37% 62%,#62417a46,transparent 66%),linear-gradient(180deg,#13172aaa,transparent 37%,#080b18a0),url("universe-nebula.webp") center 62% / cover no-repeat,#0a0d1b; font:inherit }
 .universe-preview:focus-visible,.me-upgrade:focus-visible { outline:2px solid var(--accent-text); outline-offset:3px }
 .universe-preview-heading { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700 }
 .universe-preview-heading svg { width:18px; height:18px; color:#d3c3ee }
@@ -158,7 +158,10 @@
 .preview-orbits { color:#b3afec; stroke-width:.68; stroke-opacity:.52; filter:drop-shadow(0 0 2px #aaa0efb3) drop-shadow(0 0 5px #8777c682) }
 .preview-orbits ellipse:first-child { stroke-opacity:.78 }
 .preview-orbits ellipse:last-child { stroke-opacity:.34 }
-.preview-stars-bright { color:#e7d9ff; filter:drop-shadow(0 0 2px #d1b4ff); opacity:.62; animation:previewTwinkle 6.5s ease-in-out infinite alternate }
+.preview-stars-bright { color:#e7d9ff; filter:drop-shadow(0 0 2px #d1b4ff) }
+.preview-stars-bright path { opacity:.58; animation:previewTwinkle 6.5s ease-in-out -1.6s infinite alternate }
+.preview-stars-bright path:nth-child(2) { animation-duration:8s; animation-delay:-4.5s }
+.preview-stars-bright path:nth-child(3) { animation-duration:7.3s; animation-delay:-5.7s }
 .universe-preview-map :is(.preview-avatar,.preview-node) { animation:previewDrift var(--preview-cycle,6.4s) ease-in-out var(--preview-delay,-1s) infinite alternate }
 .universe-preview-map .preview-avatar { --preview-float:2px; --preview-side:1px; --preview-cycle:7.6s; --preview-delay:-2.8s }
 .universe-preview-map .at-1 { --preview-delay:-3.1s; --preview-cycle:8.1s; --preview-side:-3px }
@@ -169,9 +172,9 @@
  from { transform:translate(calc(-50% - var(--preview-side,2px)),calc(-50% + var(--preview-float,4px))) }
  to { transform:translate(calc(-50% + var(--preview-side,2px)),calc(-50% - var(--preview-float,4px))) }
 }
-#s-me:not(.on) .universe-preview-map :is(.preview-avatar,.preview-node,.preview-stars-bright),#s-me:not(.on) .universe-preview-map::before { animation-play-state:paused }
+#s-me:not(.on) .universe-preview-map :is(.preview-avatar,.preview-node),#s-me:not(.on) .preview-stars-bright path,#s-me:not(.on) .universe-preview-map::before { animation-play-state:paused }
 @media(prefers-reduced-motion:reduce) {
- .universe-preview-map::before,.universe-preview-map :is(.preview-avatar,.preview-node,.preview-stars-bright) { animation:none }
+ .universe-preview-map::before,.universe-preview-map :is(.preview-avatar,.preview-node),.preview-stars-bright path { animation:none }
 }
 #s-me .preview-avatar,.preview-node { position:absolute; width:29px; height:29px; border-radius:50%; object-fit:cover; transform:translate(-50%,-50%); box-shadow:inset 0 0 0 1px #f2e4ff2e,0 0 0 1px #e5d8ff47,0 0 11px #b196f46b,0 5px 12px #0906159e }
 #s-me .preview-avatar { top:50%; left:50%; width:35px; height:35px; font-family:inherit; font-size:15px; background:radial-gradient(circle at 28% 18%,#a996e6,#6f59b6 70%); color:#fff0ff }
@@ -194,9 +197,23 @@ span.preview-node { display:grid; place-items:center; width:15px; height:15px; b
 #s-me .chapter-panel p { font-size:12px }
 #s-universe { isolation:isolate; overflow:hidden; background:#060814; color:var(--universe-light); --sky-inset:16px }
 #s-universe .nebula::before { inset:0; z-index:-2; opacity:1; transform:none; animation:none;
- background:radial-gradient(ellipse at 66% 48%,#28254a54,transparent 52%),radial-gradient(ellipse at 14% 27%,#20385d76,transparent 47%),radial-gradient(ellipse at 92% 68%,#34315d48,transparent 44%),radial-gradient(ellipse at 75% 0%,#18234273,transparent 38%),linear-gradient(151deg,#050713,#0a1021 51%,#070916 88%) }
+ background:linear-gradient(180deg,#06081838,transparent 36%,#080a1580),radial-gradient(ellipse at 52% 52%,#47436b48,transparent 58%),url("universe-nebula.webp") center / cover no-repeat,#060814 }
 #s-universe .nebula::after { inset:0; z-index:-1; opacity:.93; filter:none; transform:none; animation:none;
  background:url("universe-deep-field.svg") center / cover no-repeat }
+#s-universe .deep-twinkles { position:absolute; inset:0; pointer-events:none }
+.deep-twinkles i { position:absolute; left:var(--x); top:var(--y); width:var(--size,2px); height:var(--size,2px); border-radius:50%; background:#eef0ff; box-shadow:0 0 5px 2px #9bafe694; opacity:.56; animation:deepTwinkle var(--duration,7s) ease-in-out var(--delay,-1s) infinite }
+.deep-twinkles i:nth-child(1) { --x:17%; --y:21%; --duration:8.3s; --delay:-2.9s }
+.deep-twinkles i:nth-child(2) { --x:67%; --y:19%; --duration:6.6s; --delay:-6s }
+.deep-twinkles i:nth-child(3) { --x:81%; --y:34%; --duration:8.6s; --delay:-4.2s; --size:3px }
+.deep-twinkles i:nth-child(4) { --x:28%; --y:43%; --duration:6.9s; --delay:-2.4s }
+.deep-twinkles i:nth-child(5) { --x:90%; --y:55%; --duration:9.2s; --delay:-7.2s }
+.deep-twinkles i:nth-child(6) { --x:15%; --y:64%; --duration:7.5s; --delay:-5.4s }
+.deep-twinkles i:nth-child(7) { --x:64%; --y:71%; --duration:8.8s; --delay:-1.2s; --size:3px }
+.deep-twinkles i:nth-child(8) { --x:36%; --y:81%; --duration:7.9s; --delay:-3.3s }
+@keyframes deepTwinkle { 0%,100% { opacity:.38 } 35% { opacity:.45 } 59% { opacity:.87 } 78% { opacity:.54 } }
+#s-universe:not(.on) .deep-twinkles i { animation-play-state:paused }
+#s-universe .nebula-dust circle { animation:none }
+@media(prefers-reduced-motion:reduce) { .deep-twinkles i { animation:none!important } }
 #s-universe .nebula-world { background:radial-gradient(ellipse 280px 240px at center,#8c6bbd1d,transparent 74%) }
 #s-universe .nebula-dust { opacity:.8 }
 #s-universe .nebula-rings { stroke:#abb4ee; stroke-opacity:.17; stroke-width:.9; filter:drop-shadow(0 0 2px #98a8ed62) }
