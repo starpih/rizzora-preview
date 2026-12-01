@@ -46,9 +46,12 @@
     $('authWelcome').hidden=next!=='welcome';$('authEmailForm').hidden=next!=='email';$('authCodeForm').hidden=next!=='code';
     $('authBack').hidden=next==='welcome';
     $('authBack').setAttribute('aria-label',next==='code'?'Back to email':'Back to login methods');
-    $('authHeading').textContent={welcome:'Welcome to awww.',email:'What’s your email?',code:'Check your inbox.'}[next];
+    const heading = $('authHeading');
+    heading.hidden = next === 'welcome';
+    heading.textContent = {welcome:'', email:'What’s your email?', code:'Check your inbox.'}[next];
     const lead=$('authLead');
-    lead.textContent=next==='welcome'?'Your next conversation starts here.':next==='email'?'We’ll send you a code to sign in or create your account.':'';
+    lead.hidden = next === 'welcome';
+    lead.textContent=next==='email'?'We’ll send you a code to sign in or create your account.':'';
     if(next==='code'){const name=document.createElement('strong');name.textContent=email;lead.replaceChildren('Code for ',name)}
     $('authPreviewNote').textContent=next==='code'?`Preview code: ${AuthPreview.CODE} · No email is sent.`:next==='email'?'Preview mode · no email will be sent.':'Preview mode · no real account is connected.';
     document.querySelector('.auth-body').scrollTop=0; tick();

@@ -986,7 +986,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <link rel="stylesheet" href="assets/chat-relationship.css?v=046b3e5269">
 <link rel="stylesheet" href="assets/me-universe.css?v=277785c372">
 <link rel="stylesheet" href="assets/account-commerce.css?v=552e91e087">
-<link rel="stylesheet" href="assets/auth-entry.css?v=2c9ad6021f">
+<link rel="stylesheet" href="assets/auth-entry.css?v=89025177a4">
 </head>
 <body>
 <template id="chrisTools">
@@ -1021,9 +1021,12 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
       <div class="auth-shell">
         <button class="auth-back" id="authBack" aria-label="Back to login methods" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h13"/></svg></button>
         <div class="auth-body">
-          <img class="auth-brand" src="assets/awww-purple-pink.png" alt="awww!">
-          <h1 class="auth-title" id="authHeading">Welcome to awww.</h1>
-          <p class="auth-lead" id="authLead">Your next conversation starts here.</p>
+          <h1 class="auth-brand-heading">
+            <img class="auth-brand" src="assets/awww-purple-pink.png" alt="awww!">
+            <span>For every lonely soul</span>
+          </h1>
+          <h2 class="auth-title" id="authHeading" hidden></h2>
+          <p class="auth-lead" id="authLead" hidden></p>
           <div id="authWelcome" class="auth-step">
             <button class="auth-provider" data-auth-provider="Google"><img src="assets/auth-google.svg" alt=""><span>Continue with Google</span></button>
             <button class="auth-provider" data-auth-provider="Facebook"><img src="assets/auth-facebook.svg" alt=""><span>Continue with Facebook</span></button>
@@ -3240,6 +3243,6 @@ show("auth");
 <script src="assets/me-universe.js?v=4b61e15cdb"></script>
 <script src="assets/account-commerce.js?v=5901d55853"></script>
 <script src="assets/auth-preview.js?v=fdff5b5a91"></script>
-<script src="assets/auth-entry.js?v=d68bc35e31"></script>
+<script src="assets/auth-entry.js?v=528d385bac"></script>
 </body>
 </html>
