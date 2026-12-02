@@ -58,12 +58,8 @@
   }
   function complete(provider){
     const identity = provider === 'Email' ? email : provider;
-    const initialName = provider === 'Email' ? email.split('@')[0] : 'Maya';
     reset();
-    FirstEntry.start(identity, initialName, () => {
-      setPreviewAccount($('previewAccount').value);
-      show('meet');
-    });
+    FirstEntry.start(identity);
   }
   function reset(){flow.reset();email='';terms.checked=false;$('authEmailForm').reset();$('authCodeForm').reset();view('welcome')}
   $('authEmailStart').onclick = () => {

@@ -1,227 +1,277 @@
-/* First visit after a simulated sign-in, matching the Android v3 review flow. */
+/* Profile setup artwork and accessible controls. Stars and edges remain vector overlays. */
 (() => {
-const SIGNS = [
-  { name:"Capricorn", typical:"Most Capricorns keep their feelings under lock and key",
-    pts:[[40,80],[110,66],[200,58],[262,92],[212,192],[118,172]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]] },
-  { name:"Aquarius", typical:"Most Aquarians stay a little cool and independent",
-    pts:[[40,92],[92,58],[142,102],[194,66],[248,110],[202,196]], edges:[[0,1],[1,2],[2,3],[3,4],[2,5]] },
-  { name:"Pisces", typical:"Most Pisces drift into dreams and feel everything",
-    pts:[[42,58],[92,122],[150,198],[204,142],[252,90],[270,48]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]] },
-  { name:"Aries", typical:"Most Aries charge in first and think later",
-    pts:[[50,140],[110,100],[180,88],[232,110],[252,156],[150,192]], edges:[[0,1],[1,2],[2,3],[3,4],[1,5]] },
-  { name:"Taurus", typical:"Most Tauruses take their time and hold steady",
-    pts:[[40,60],[100,108],[150,140],[202,108],[262,60],[150,204]], edges:[[0,1],[1,2],[2,3],[3,4],[2,5]] },
-  { name:"Gemini", typical:"Most Geminis keep things light and always moving",
-    pts:[[84,42],[92,122],[100,204],[200,42],[208,122],[216,204]], edges:[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4]] },
-  { name:"Cancer", typical:"Most Cancers protect their feelings behind a soft shell",
-    pts:[[150,52],[150,128],[80,200],[222,200],[70,72],[232,82]], edges:[[0,1],[1,2],[1,3],[0,4],[0,5]] },
-  { name:"Leo", typical:"Most Leos love the spotlight and lead with confidence",
-    pts:[[70,82],[108,48],[156,66],[146,120],[222,150],[262,104]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,2]] },
-  { name:"Virgo", typical:"Most Virgos notice every detail and keep things careful",
-    pts:[[40,82],[100,104],[152,90],[204,130],[256,108],[172,204]], edges:[[0,1],[1,2],[2,3],[3,4],[3,5]] },
-  { name:"Libra", typical:"Most Libras look for balance and keep the peace",
-    pts:[[150,48],[86,112],[214,112],[66,192],[234,192],[150,152]], edges:[[0,1],[0,2],[1,3],[2,4],[1,5],[2,5]] },
-  { name:"Scorpio", typical:"Most Scorpios feel deeply but let very few people in",
-    pts:[[48,62],[92,92],[132,122],[162,172],[212,204],[262,168]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]] },
-  { name:"Sagittarius", typical:"Most Sagittarians chase freedom and the next adventure",
-    pts:[[62,152],[112,108],[172,96],[226,128],[196,196],[112,192]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,4]] }
-];
-const signsByName = new Map(SIGNS.map(sign => [sign.name, sign]));
-const SIGN_RANGE = { capricorn:"Dec 22 – Jan 19", aquarius:"Jan 20 – Feb 18", pisces:"Feb 19 – Mar 20", aries:"Mar 21 – Apr 19", taurus:"Apr 20 – May 20", gemini:"May 21 – Jun 20",
-  cancer:"Jun 21 – Jul 22", leo:"Jul 23 – Aug 22", virgo:"Aug 23 – Sep 22", libra:"Sep 23 – Oct 22", scorpio:"Oct 23 – Nov 21", sagittarius:"Nov 22 – Dec 21" };
-const GENDERS = [["Woman", "Female"], ["Man", "Male"], ["Non-binary", "Non-binary"], ["Prefer not to say", null]];
-let OB, accountKey, completeEntry;
-const profiles = new Map();
-const gated = new Set();
-function signSkySVG(s){
-  const r = rng(hash(s.name.toLowerCase())), dust = Array.from({ length:34 }, () => `<circle class="dust${r() > .5 ? " tw" : ""}" cx="${(r() * 300).toFixed(1)}" cy="${(r() * 250).toFixed(1)}" r="${(.4 + r() * .9).toFixed(2)}" fill="#fff" opacity="${(.15 + r() * .45).toFixed(2)}" style="animation-delay:${(r() * 3).toFixed(2)}s"/>`).join("");
-  const lines = s.edges.map(([a, b], i) => `<line class="ob-ln" style="animation-delay:${(i * .12).toFixed(2)}s" x1="${s.pts[a][0]}" y1="${s.pts[a][1]}" x2="${s.pts[b][0]}" y2="${s.pts[b][1]}"/>`).join("");
-  const stars = s.pts.map(([x, y], i) => `<g class="ob-st" style="animation-delay:${(.2 + i * .1).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="13" fill="url(#obHalo)"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>`).join("");
-  return `<svg viewBox="0 0 300 250" aria-hidden="true"><defs><radialGradient id="obHalo"><stop offset="0" stop-color="#FFE3F4" stop-opacity=".9"/><stop offset=".4" stop-color="#EA4EB8" stop-opacity=".4"/><stop offset="1" stop-color="#EA4EB8" stop-opacity="0"/></radialGradient></defs>${dust}${lines}${stars}</svg>`;
-}
-/* English month / day / year pickers: the phone's own date control follows the system language */
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-function dateSelHTML(pre, v){
-  const [y, m, d] = (v || "").split("-").map(Number), now = new Date().getFullYear();
-  const opt = (val, txt, on) => `<option value="${val}"${on ? " selected" : ""}>${txt}</option>`;
-  return `<div class="ob-date" role="group" aria-label="Your birthday">
-    <select id="${pre}M" aria-label="Month">${opt("", "Month")}${MONTHS.map((n, i) => opt(i + 1, n, m === i + 1)).join("")}</select>
-    <select id="${pre}D" aria-label="Day">${opt("", "Day")}${Array.from({ length:31 }, (_, i) => opt(i + 1, i + 1, d === i + 1)).join("")}</select>
-    <select id="${pre}Y" aria-label="Year">${opt("", "Year")}${Array.from({ length:100 }, (_, i) => opt(now - i, now - i, y === now - i)).join("")}</select></div>`;
-}
-/* returns "YYYY-MM-DD" once all three are picked (a day past the month's end is pulled back), else "" */
-function dateSelValue(pre){
-  const m = +$(pre + "M").value, d = +$(pre + "D").value, y = +$(pre + "Y").value;
-  if (!m || !d || !y) return "";
-  const last = new Date(y, m, 0).getDate(), dd = Math.min(d, last);
-  if (dd !== d) $(pre + "D").value = dd;
-  return `${y}-${String(m).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
-}
-function dateSelBind(pre, fn){ ["M", "D", "Y"].forEach(k => $(pre + k).onchange = () => fn(dateSelValue(pre))); }
-function obAge(value){
-  if (!value) return null;
-  const [year,month,day] = value.split("-").map(Number);
-  const now = new Date(), currentMonth = now.getMonth()+1;
-  const beforeBirthday = currentMonth < month || (currentMonth === month && now.getDate() < day);
-  return now.getFullYear()-year-Number(beforeBirthday);
-}
-function obRender(){
-  const b = $("obBody"), dots = $("obDots");
-  dots.innerHTML = [0, 1, 2].map(i => `<i class="${i === OB.step ? "on" : i < OB.step ? "done" : ""}"></i>`).join("");
-  dots.hidden = OB.step > 2;
-  if (OB.step === 0){
-    b.innerHTML = `<h2 class="ob-h">When’s your birthday?</h2>
-      <p class="ob-p">Awww is for adults 18 and over. Your birthday also draws your very own constellation.</p>
-      ${dateSelHTML("obB", OB.bday)}
-      <p class="ob-fine">Please use your real birthday. It can’t be changed later.</p>
-      <div id="obSign"></div>
-      <button class="ob-go" id="obNext" ${OB.sign ? "" : "disabled"}>Continue</button>`;
-    const show = v => {
-      const age = obAge(v); OB.bday = v; const zodiac = zodiacOf(v);
-      OB.sign = age !== null && zodiac ? {...signsByName.get(zodiac.name), ...zodiac} : null;
-      $("obSign").innerHTML = OB.sign ? `<div class="ob-sign"><div class="ob-sky">${signSkySVG(OB.sign)}</div>
-        <b>${OB.sign.sym} ${OB.sign.name}</b><small>${SIGN_RANGE[OB.sign.name.toLowerCase()]}</small>
-        <p>${OB.sign.typical}. Let’s find out what kind of ${OB.sign.name} you really are.</p></div>` : "";
-      $("obNext").disabled = !OB.sign;
-    };
-    dateSelBind("obB", show);
-    if (OB.bday) show(OB.bday);
-    $("obNext").onclick = () => { if (obAge(OB.bday) < 18){ remember({blocked:true}); OB.step = 9; obRender(); return; } OB.step = 1; obRender(); };
-  } else if (OB.step === 1){
-    b.innerHTML = `<h2 class="ob-h">What should they call you?</h2>
-      <p class="ob-p">This is the name they’ll use when they talk to you.</p>
-      <label class="ob-ava" aria-label="Add a profile photo">${OB.photo ? `<img src="${esc(OB.photo)}" alt="">` : `<span>${esc((OB.name || "?")[0].toUpperCase())}</span>`}<em>${OB.photo ? "Change" : "Add photo"}</em><input type="file" accept="image/*" id="obPhoto"></label>
-      <input class="ob-in" id="obName" maxlength="30" value="${esc(OB.name)}" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
-      <p class="ob-err" id="obErr" role="alert"></p>
-      <button class="ob-go" id="obNext">Continue</button><button class="ob-back" id="obBack">Back</button>`;
-    $("obName").oninput = () => { OB.name = $("obName").value; $("obErr").textContent = ""; const sp = b.querySelector(".ob-ava span"); if (sp) sp.textContent = (OB.name.trim()[0] || "?").toUpperCase(); };
-    $("obPhoto").onchange = loadPhoto;
-    $("obNext").onclick = () => { if (!OB.name.trim()){ $("obErr").textContent = "Tell us what to call you."; $("obName").focus(); return; } OB.step = 2; obRender(); };
-    $("obBack").onclick = () => { OB.step = 0; obRender(); };
-  } else if (OB.step === 2){
-    b.innerHTML = `<h2 class="ob-h">How do you identify?</h2>
-      <p class="ob-p">So they know how to talk to you. It stays private.</p>
-      <div class="ob-opts" role="radiogroup" aria-label="Gender">${GENDERS.map(([t], i) => `<button role="radio" aria-checked="${OB.gender === i}" class="${OB.gender === i ? "on" : ""}" data-i="${i}">${t}</button>`).join("")}</div>
-      <p class="ob-err" id="obErr" role="alert"></p>
-      <button class="ob-go" id="obNext">Continue</button><button class="ob-back" id="obBack">Back</button>`;
-    b.querySelectorAll(".ob-opts button").forEach(x => x.onclick = () => { OB.gender = +x.dataset.i; obRender(); });
-    $("obNext").onclick = () => { if (OB.gender == null){ $("obErr").textContent = "Pick the one that fits you best."; return; } showDisclosure(); };
-    $("obBack").onclick = () => { OB.step = 1; obRender(); };
-  } else {
-    /* under 18: no way forward; the product locks the account so the birthday can't simply be re-entered */
-    b.innerHTML = `<div class="ob-hearts" aria-hidden="true">🌙</div>
-      <h2 class="ob-h">Come back when you’re 18</h2>
-      <p class="ob-p">Awww is made for adults, so we can’t let you in just yet. We’ll still be here when you turn 18.</p>
-      <p class="ob-fine">For your safety, this account can’t continue.</p>
-      <button class="ob-back" id="obDemo">Return to sign in</button>`;
-    $("obDemo").onclick = reset;
-  }
-  b.scrollTop = 0;
-}
-async function loadPhoto(event){
-  const field = event.currentTarget, file = field.files[0];
-  if (!file) return;
-  const next = $("obNext");
-  if (!file.type.startsWith("image/") || file.size > 8e6){
-    $("obErr").textContent = "Choose an image under 8 MB.";
-    return;
-  }
-  next.disabled = true;
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    if (!field.isConnected) return;
-    const size = Math.min(320, image.naturalWidth, image.naturalHeight);
-    const crop = Math.min(image.naturalWidth,image.naturalHeight);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    canvas.getContext("2d").drawImage(image,(image.naturalWidth-crop)/2,(image.naturalHeight-crop)/2,crop,crop,0,0,size,size);
-    OB.photo = canvas.toDataURL("image/jpeg",.86);
-    obRender();
-  } catch {
-    if (field.isConnected) $("obErr").textContent = "This photo couldn't be opened. Please choose another.";
-  } finally {
-    URL.revokeObjectURL(url);
-    next.disabled = false;
-  }
-}
-function remember(profile){
-  profiles.set(accountKey,profile);
-  try { localStorage.setItem(accountKey,JSON.stringify(profile)); } catch {}
-}
-function readProfile(){
-  if (profiles.has(accountKey)) return profiles.get(accountKey);
-  try { return JSON.parse(localStorage.getItem(accountKey)); } catch { return null; }
-}
-function applyProfile(profile){
-  $("fName").value = profile.name;
-  document.querySelectorAll(".pf-name, .acct-name").forEach(el => el.textContent = profile.name);
-  avatarSrc = profile.photo || null;
-  setAvatarAll(avatarSrc,profile.name);
-  $("fBirth").value = profile.bday;
-  $("fBirth").readOnly = true;
-  syncZodiac();
-  document.querySelectorAll('#s-settings [data-k="gender"] button').forEach(button => {
-    const selected = button.dataset.v === GENDERS[profile.gender][1];
-    button.classList.toggle("on",selected);
-    button.setAttribute("aria-checked",String(selected));
-  });
-}
-function gate(){
-  for (const el of $("app").children){
-    if (!el.inert){ gated.add(el); el.inert = true; }
-  }
-}
-function reset(){
-  $("ob")?.remove();
-  $("aiNote")?.remove();
-  $("app").classList.remove("showing-ai");
-  for (const el of gated) el.inert = false;
-  gated.clear();
-  OB = null;
-}
-function showDisclosure(){
-  $("ob").remove();
-  $("app").classList.add("showing-ai");
-  $("app").insertAdjacentHTML("beforeend", `<section class="ai-note" id="aiNote" role="dialog" aria-modal="true" aria-labelledby="aiT">
-    <div class="ob-card"><div class="ob-hearts" aria-hidden="true">💗</div>
-      <h2 class="ob-h" id="aiT">Before you meet them…</h2>
-      <p class="ob-p">Everyone on Awww is an <b>AI character</b>, created just for you. They’ll flirt with you, remember the little things you share, and be here whenever you want to talk. They may feel surprisingly real, but they’re fictional, and so is everything they say.</p>
-      <p class="ob-fine">By continuing, you confirm you’re 18 or over, understand that all characters and chats are AI-generated fiction, and agree to our Terms and Privacy Policy.</p>
-      <button class="ob-go" id="aiOk">I understand, they’re AI 💗</button></div></section>`);
-  $("aiOk").focus({preventScroll:true});
-  $("aiOk").onclick = () => {
-    const profile = {name:OB.name.trim(), bday:OB.bday, gender:OB.gender, photo:OB.photo, confirmed:true};
-    remember(profile);
-    applyProfile(profile);
-    reset();
-    completeEntry();
+  const SIGNS = {
+    Aries:['Mar 21 – Apr 19','courageous','quick to begin',[[18,65],[31,53],[48,48],[63,39],[76,22],[86,27]],[[0,1,2,3,4,5]]],
+    Taurus:['Apr 20 – May 20','grounded','steady when it counts',[[10,18],[35,40],[51,59],[64,48],[80,28],[90,12]],[[0,1,2,3,4,5]]],
+    Gemini:['May 21 – Jun 20','curious','always looking for the next question',[[24,16],[69,16],[37,42],[64,38],[29,75],[78,69]],[[0,2,4],[1,3,5],[2,3],[0,1]]],
+    Cancer:['Jun 21 – Jul 22','caring','good at noticing the little things',[[45,16],[51,31],[51,49],[32,64],[16,81],[76,77]],[[0,1,2,3,4],[2,5]]],
+    Leo:['Jul 23 – Aug 22','radiant','unafraid to be seen',[[24,68],[16,43],[33,27],[48,35],[60,56],[88,65]],[[0,1,2,3,4,5,0]]],
+    Virgo:['Aug 23 – Sep 22','thoughtful','careful with the details',[[20,42],[39,41],[52,31],[69,18],[57,60],[74,83]],[[0,1,2,3],[1,4,5]]],
+    Libra:['Sep 23 – Oct 22','gracious','drawn to balance',[[23,26],[56,18],[74,47],[38,48],[15,74],[83,81]],[[0,1,2,3,0],[3,4],[2,5]]],
+    Scorpio:['Oct 23 – Nov 21','perceptive','drawn to what goes unspoken',[[19,21],[35,29],[50,44],[59,66],[78,76],[90,49]],[[0,1,2,3,4,5]]],
+    Sagittarius:['Nov 22 – Dec 21','adventurous','ready to look beyond the familiar',[[12,50],[35,28],[59,32],[74,52],[58,73],[28,72]],[[0,1,2,3,4,5,0],[1,5],[2,4]]],
+    Capricorn:['Dec 22 – Jan 19','warm-hearted','quietly determined',[[12,29],[29,46],[44,70],[65,66],[88,28],[66,39]],[[0,1,2,3,4,5,0]]],
+    Aquarius:['Jan 20 – Feb 18','independent','fond of a different perspective',[[12,43],[30,22],[44,31],[57,51],[70,38],[89,72]],[[0,1,2,3,4],[3,5]]],
+    Pisces:['Feb 19 – Mar 20','imaginative','open to possibility',[[16,24],[28,37],[50,65],[68,51],[79,37],[86,17]],[[0,1,2,3,4,5]]],
+    Unknown:['Birthday not set','curious','still writing your story',[[15,52],[31,28],[51,42],[68,20],[86,44],[73,72]],[[0,1,2,3,4,5]]]
   };
-}
-function start(identity, initialName, enterMeet){
-  reset();
-  accountKey = "awww.android.first-entry.v1." + identity;
-  completeEntry = enterMeet;
-  const profile = readProfile();
-  if (profile?.confirmed){
-    applyProfile(profile);
-    enterMeet();
-    return;
+  const camera='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 9.5h4.5l2.1-3h6.8l2.1 3H26a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="18.5" r="4.5" stroke="currentColor" stroke-width="2"/></svg>';
+  const moon='<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="setupMoon" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff1ac"/><stop offset="1" stop-color="#edaf57"/></linearGradient></defs><path d="M35 8c13 4 20 14 20 25a23 23 0 0 1-44 10c5 4 14 6 20 2 13-6 17-24 4-37Z" fill="url(#setupMoon)"/><path d="M14 19v8m-4-4h8M49 8v6m-3-3h6" stroke="#e9b8da" stroke-linecap="round" opacity=".8"/></svg>';
+  const axes={
+    Woman:'<circle cx="15.5" cy="12" r="7" fill="#a346a7"/><path d="M15.5 19v9m-4.5-4h9" stroke="#e9a0cb"/><path d="M11.5 10a4.3 4.3 0 0 1 6-2" stroke="#efa4c9" opacity=".85"/>',
+    Man:'<circle cx="13.5" cy="18" r="7" fill="#7066ac"/><path d="m19 12 8-8m-7 0h7v7" stroke="#b0a8e6"/><path d="M10 16a4.3 4.3 0 0 1 6-2" stroke="#b0a8e6"/>',
+    'Non-binary':'<circle cx="16" cy="22" r="6.8" fill="#8461ab" stroke="#b999d7"/><path d="M16 4v8m-3.5-6 7 4m0-4-7 4" stroke="#dba3d3"/>',
+    'Prefer not to say':'<path d="M16 3.8 27 8v7.2c0 6.3-4.7 10.6-11 13.3-6.3-2.7-11-7-11-13.3V8L16 3.8Z" fill="#936f9b" stroke="#d3a8c9"/><path d="M16 4v23.8c5.7-2.6 10.6-6.8 10.6-12.5V8L16 4Z" fill="#b588ac" opacity=".65"/><path d="M12 15.5h8" stroke="#f0cade"/>'
+  };
+  const icon=name=>'<svg width="48" height="48" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+axes[name]+'</svg>';
+  let seed=1813;
+  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  const skyDots=Array.from({length:52},(_,i)=>{
+    const x=3+random()*164, y=3+random()*86, radius=.20+random()*.50;
+    return `<circle class="setup-ambient" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${radius.toFixed(2)}" style="--delay:-${(i%11)*.59}s;--period:${3+i%5}s"/>`;
+  }).join('');
+  function sky(sign){
+    const [name,range]=sign||[];
+    const map=SIGNS[name];
+    const pts=map?.[3]?.map(([x,y])=>[x*1.18+26,y*.76+7]);
+    const lines=pts?map[4].flatMap(chain=>chain.slice(1).map((p,i)=>[pts[chain[i]],pts[p]])):[];
+    return `<svg class="setup-sky-drawing" viewBox="0 0 170 92" aria-hidden="true">
+      <g class="setup-ambient-field">${skyDots}</g>${lines.map(([[x1,y1],[x2,y2]],i)=>{
+        const length=Math.ceil(Math.hypot(x2-x1,y2-y1)*100)/100+.01;
+        return `<line class="setup-star-line" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" style="--edge-length:${length.toFixed(2)};--delay:${i*55}ms"/>`;
+      }).join('')}
+      ${(pts||[]).map(([x,y],i)=>`<g class="setup-star" style="--delay:-${i*.49}s"><circle cx="${x}" cy="${y}" r="3.4" class="setup-star-glow"/><circle cx="${x}" cy="${y}" r="1.28"/></g>`).join('')}</svg>
+      ${map?`<div class="setup-sign-copy"><strong>${name}</strong><small>${range}</small><p>Often described as ${map[1]} and ${map[2]}. Your own story is still yours to write.</p></div>`:''}`;
   }
-  OB = {step:profile?.blocked ? 9 : 0, bday:"", sign:null, name:initialName, photo:null, gender:null};
-  gate();
-  $("app").insertAdjacentHTML("beforeend", `<section class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Welcome to Awww">
-      <div class="ob-top"><span class="ob-brand">Awww</span><div class="ob-dots" id="obDots" aria-hidden="true"></div></div>
-      <div class="ob-body" id="obBody"></div></section>`);
-  obRender();
+  function avatarImage(file){
+    if(!file||!/^image\/(png|jpeg|webp|heic|heif|avif)$/.test(file.type)||file.size>24e6)return Promise.reject(Error('Choose a photo under 24 MB in a supported image format.'));
+    return new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{
+        try{
+          const canvas=document.createElement('canvas'),size=Math.min(512,img.naturalWidth,img.naturalHeight);
+          canvas.width=canvas.height=size;
+          const edge=Math.min(img.naturalWidth,img.naturalHeight);
+          if(!edge)throw Error();
+          canvas.getContext('2d').drawImage(img,(img.naturalWidth-edge)/2,(img.naturalHeight-edge)/2,edge,edge,0,0,size,size);
+          resolve(canvas.toDataURL('image/jpeg',.88));
+        }catch{reject(Error('That photo could not be opened. Try a JPG or PNG.'));}
+        finally{URL.revokeObjectURL(url);}
+      };
+      img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('That photo could not be opened. Try a JPG or PNG.'));};
+      img.src=url;
+    });
+  }
+  function iris(){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const app=$('app'),layer=document.createElement('div');layer.className='setup-iris';layer.setAttribute('aria-hidden','true');
+    app.append(layer);
+    layer.addEventListener('animationend',()=>layer.remove(),{once:true});
+    setTimeout(()=>layer.remove(),850);
+  }
+  window.AwwwOnboardingArt={camera,moon,icon,sky,avatarImage,iris};
+})();
+
+/* Local account state for the Android preview. The replay button clears only the active demo registration. */
+(() => {
+ let key = null, data = {};
+ const cache = new Map();
+ const now = () => Date.now();
+ function write(){
+   cache.set(key,data);
+   try { localStorage.setItem(key,JSON.stringify(data)); } catch {}
+ }
+ function saved(){
+   if (cache.has(key)) return cache.get(key);
+   let item;
+   try { item=JSON.parse(localStorage.getItem(key)); } catch {}
+   if (item?.confirmed) return {aiAccepted:true,profile:{name:item.name,birthday:item.bday,avatar:item.photo,gender:['Woman','Man','Non-binary','Prefer not to say'][item.gender]}};
+   if (item?.blocked) return {ageBlocked:true};
+   return item||{};
+ }
+function ageOnDate(b,t=Date.now()){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return null;
+  const [y,m,d]=b.split('-').map(Number),candidate=new Date(y,m-1,d),today=new Date(t);
+  if(candidate.getFullYear()!==y||candidate.getMonth()+1!==m||candidate.getDate()!==d||candidate.getTime()>t)return null;
+  return today.getFullYear()-y-((today.getMonth()+1<m||(today.getMonth()+1===m&&today.getDate()<d))?1:0);
 }
-$("saveProfile").addEventListener("click",() => {
-  if (!accountKey || !readProfile()?.confirmed || !$("fName").value.trim()) return;
-  const choice = document.querySelector('#s-settings [data-k="gender"] .on')?.dataset.v;
-  const gender = GENDERS.findIndex(([,value]) => value === (choice || null));
-  remember({...readProfile(), name:$("fName").value.trim(), gender:gender >= 0 ? gender : 3, photo:avatarSrc});
-});
-window.FirstEntry = {start};
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const signs=[
+ ['Capricorn','Dec 22 – Jan 19'],['Aquarius','Jan 20 – Feb 18'],['Pisces','Feb 19 – Mar 20'],['Aries','Mar 21 – Apr 19'],['Taurus','Apr 20 – May 20'],['Gemini','May 21 – Jun 20'],['Cancer','Jun 21 – Jul 22'],['Leo','Jul 23 – Aug 22'],['Virgo','Aug 23 – Sep 22'],['Libra','Sep 23 – Oct 22'],['Scorpio','Oct 23 – Nov 21'],['Sagittarius','Nov 22 – Dec 21']
+ ];
+ const signCuts=[20,19,21,20,21,21,23,23,23,23,22,22];
+ const picked={month:'',day:'',year:''};
+ let step=0, draft={name:'',avatar:null};
+ const options=(entries,current,label)=>`<option value="">${label}</option>${entries.map(([v,label])=>`<option value="${v}"${String(current)===String(v)?' selected':''}>${label}</option>`).join('')}`;
+ const years=()=>Array.from({length:111},(_,i)=>new Date(now()).getFullYear()-i);
+ function zodiac(birth){
+   if(!birth)return null;
+   const [,m,d]=birth.split('-').map(Number);return signs[(m-1)+(d>=signCuts[m-1]?1:0)]||signs[0];
+ }
+ const birthday=()=>`${picked.year}-${String(picked.month).padStart(2,'0')}-${String(picked.day).padStart(2,'0')}`;
+ function sky(){
+   const b=birthday(),valid=ageOnDate(b,now())!==null;
+   $('v2BirthNext').disabled=!valid;
+   const panel=$('v2BirthSign'),sign=valid?zodiac(b):null;
+   if(panel.dataset.sign!==(sign?.[0]||'')){
+     panel.dataset.sign=sign?.[0]||'';
+     panel.innerHTML=window.AwwwOnboardingArt.sky(sign);
+   }
+ }
+ const setupDialog=document.createElement('dialog');
+ setupDialog.id='v2SetupDialog';setupDialog.className='chat-overlay setup-dialog';
+ setupDialog.setAttribute('aria-labelledby','v2SetupTitle');
+ $('app').append(setupDialog);
+ new ResizeObserver(()=>fitChatOverlay(setupDialog)).observe($('app'));
+ function showSetupDialog(mode,label,content){
+   fitChatOverlay(setupDialog);setupDialog.dataset.mode=mode;setupDialog.setAttribute('aria-label',label);
+   setupDialog.innerHTML=`<div class="setup-dialog-scrim" aria-hidden="true"></div><section class="setup-dialog-card">${content}</section>`;
+   const scrim=setupDialog.firstElementChild;let pressed=false;
+   if(mode==='photo'){
+     scrim.onpointerdown=()=>{pressed=true;};
+     scrim.onclick=()=>{if(pressed)setupDialog.close();pressed=false;};
+   }
+   if(!setupDialog.open)setupDialog.showModal();
+ }
+ setupDialog.addEventListener('cancel',e=>{if(setupDialog.dataset.mode==='disclosure')e.preventDefault();});
+ function persistProfile(){
+   data.profile=draft;
+   write();
+   applyProfile();show('meet');showDisclosure();
+ }
+ function applyProfile(){
+   if(!data.profile)return;
+   const {name,avatar,birthday,gender}=data.profile;
+   document.querySelectorAll('.pf-name,.acct-name').forEach(el=>el.textContent=name);
+   $('fName').value=name;$('fBirth').value=birthday;$('fBirth').readOnly=true;
+   const genders=[...document.querySelectorAll('#s-settings .chips2')].find(group=>[...group.children].some(x=>/woman|female/i.test(x.textContent)));
+   if(genders){
+     for(const b of genders.querySelectorAll('button')){
+       const text=b.textContent.trim(), on=text===gender||(gender==='Woman'&&text==='Female')||(gender==='Man'&&text==='Male');
+       b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+     }
+   }
+   avatarSrc=avatar||null;setAvatarAll(avatarSrc,name);syncZodiac();
+ }
+ function onboarding(){
+   if(!signedIn)return;
+   show('onboarding');
+   const pane=$('v2Onboard');
+   const titles=['When’s your birthday?','What should they call you?','How do you identify?'];
+   const subtitles=[
+     'Awww is for adults 18 and over. Your birthday also draws your very own constellation.',
+     'This is the name they’ll use when they talk to you.',
+     'So they know how to talk to you. It stays private.'
+   ];
+   const art=window.AwwwOnboardingArt;
+   pane.dataset.stage=data.ageBlocked?'locked':['birthday','name','identity'][step];
+   const steps=`<div class="v2-steps" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+   const head=`<header class="v2-onboard-head">${steps}<h1>${titles[step]}</h1><p>${subtitles[step]}</p></header>`;
+   const back='<button class="setup-back" type="button" data-prev>Back</button>';
+   const footer=(id,caption,disabled,hasBack)=>`<footer class="setup-actions"><button type="button" class="btn wide premium" id="${id}" ${disabled?'disabled':''}>${caption}</button>${hasBack?back:''}</footer>`;
+   if(data.ageBlocked){
+     pane.innerHTML=`<div class="setup-age-message">${art.moon}<h1>Come back when you’re 18</h1><p>Awww is made for adults, so we can’t let you in just yet. We’ll still be here when you turn 18.</p><small>For your safety, this account can’t continue.</small></div>`+footer('v2AgeLeave','Back to sign-in',false,false);
+     $('v2AgeLeave').onclick=()=>AuthCommerce.lock();
+     return;
+   }
+   if(step===0){
+     pane.innerHTML=head+`<div class="setup-birthday-main"><div class="v2-birth-sign" id="v2BirthSign" aria-live="polite"></div><div class="setup-dob-fields"><div class="v2-dob"><select aria-label="Month" id="v2Month">${options(months.map((x,i)=>[i+1,x]),picked.month,'Month')}</select><select aria-label="Day" id="v2Day">${options(Array.from({length:31},(_,i)=>[i+1,i+1]),picked.day,'Day')}</select><select aria-label="Year" id="v2Year">${options(years().map(y=>[y,y]),picked.year,'Year')}</select></div><p>Please use your real birthday. It can’t be changed later.</p></div></div>`+footer('v2BirthNext','Continue',true,false);
+     for(const t of ['Month','Day','Year'])$('v2'+t).onchange=e=>{picked[t.toLowerCase()]=e.target.value;sky();};
+     $('v2BirthNext').onclick=()=>{
+       const b=birthday(),age=ageOnDate(b,now());
+       if(age===null)return;
+       if(age<18){data.ageBlocked=true;write();onboarding();return;}
+       draft.birthday=b;step=1;onboarding();
+     };sky();
+   }else if(step===1){
+     pane.innerHTML=head+`<div class="setup-name-main"><button class="setup-avatar" id="v2AvatarInitial" type="button" aria-label="Change profile photo" aria-haspopup="dialog">${art.camera}</button><input hidden id="v2AvatarAlbum" type="file" accept="image/*"><input hidden id="v2AvatarCamera" type="file" accept="image/*" capture="user"><p id="v2AvatarError" role="status"></p><label class="setup-name-label"><span class="setup-visually-hidden">Your name</span><input id="v2Name" maxlength="30" autocomplete="nickname" placeholder="Your name" value="${esc(draft.name)}"></label></div>`+footer('v2NameNext','Next',!draft.name.trim(),true);
+     const avatar=$('v2AvatarInitial'),name=$('v2Name'),error=$('v2AvatarError');
+     let lastSelection=0;
+     const draw=()=>{
+       avatar.style.backgroundImage=draft.avatar?`url("${draft.avatar}")`:'';
+       avatar.innerHTML=draft.avatar?'':art.camera;
+       $('v2NameNext').disabled=!name.value.trim();
+     };
+     draw();name.oninput=draw;
+     avatar.onclick=()=>{
+       showSetupDialog('photo','Change profile photo',`<div class="sheet-handle" aria-hidden="true"></div><h2 id="v2SetupTitle">Profile photo</h2><button id="v2AlbumPick" type="button">Choose from album</button><button id="v2CameraPick" type="button">Take a photo</button><button id="v2ResetAvatar" type="button">Reset avatar</button>`);
+       $('v2AlbumPick').onclick=()=>{setupDialog.close();$('v2AvatarAlbum')?.click();};
+       $('v2CameraPick').onclick=()=>{setupDialog.close();$('v2AvatarCamera')?.click();};
+       $('v2ResetAvatar').onclick=()=>{++lastSelection;draft.avatar=null;error.textContent='';draw();setupDialog.close();};
+     };
+     const choose=async e=>{
+       const file=e.currentTarget.files[0];e.currentTarget.value='';if(!file)return;
+       const selection=++lastSelection;error.textContent='';
+       try{
+         const image=await art.avatarImage(file);
+         if(selection!==lastSelection||!avatar.isConnected||!signedIn)return;
+         draft.avatar=image;draw();
+       }catch(reason){
+         if(selection===lastSelection&&avatar.isConnected&&signedIn)error.textContent=reason.message;
+       }
+     };
+     $('v2AvatarAlbum').onchange=choose;$('v2AvatarCamera').onchange=choose;
+     $('v2NameNext').onclick=()=>{draft.name=name.value.trim();if(!draft.name)return;step=2;onboarding();};
+   }else{
+     const identities=['Woman','Man','Non-binary','Prefer not to say'];
+     pane.innerHTML=head+`<div class="v2-gender" role="radiogroup" aria-label="How do you identify?">${identities.map(i=>`<button type="button" class="v2-option" role="radio" aria-checked="${draft.gender===i}" data-gender="${i}">${art.icon(i)}<span>${i}</span></button>`).join('')}</div>`+footer('v2Finish','Meet them',!draft.gender,true);
+     const radios=[...pane.querySelectorAll('[data-gender]')];
+     const select=b=>{draft.gender=b.dataset.gender;radios.forEach(x=>x.setAttribute('aria-checked',String(x===b)));$('v2Finish').disabled=false;};
+     radios.forEach((b,i)=>{
+       b.onclick=()=>select(b);
+       b.onkeydown=e=>{
+         const move={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];
+         if(!move)return;
+         e.preventDefault();const item=radios[(i+move+4)%4];select(item);item.focus();
+       };
+     });
+     $('v2Finish').onclick=()=>{if(draft.gender)persistProfile();};
+   }
+   pane.querySelector('[data-prev]')?.addEventListener('click',()=>{if($('v2Name'))draft.name=$('v2Name').value;step--;onboarding();});
+ }
+ function showDisclosure(){
+   if(data.aiAccepted)return;
+   showSetupDialog('disclosure','Before you meet them…',`<div class="setup-disclosure-heart" aria-hidden="true">💗</div><h2 id="v2SetupTitle">Before you meet them…</h2><p>Everyone on Awww is an <strong>AI character</strong>, created just for you. They’ll flirt with you, remember the little things you share, and be here whenever you want to talk. They may feel surprisingly real, but they’re fictional, and so is everything they say.</p><small>By continuing, you confirm you’re 18 or over, understand that all characters and chats are AI-generated fiction, and agree to our <button type="button" data-preview-legal="Terms">Terms</button> and <button type="button" data-preview-legal="Privacy Policy">Privacy Policy</button>.</small><p id="v2SetupLegalNote" role="status" hidden></p><button type="button" class="btn wide premium" id="v2AcceptAI">I understand, they’re AI 💗</button>`);
+   setupDialog.querySelectorAll('[data-preview-legal]').forEach(b=>b.onclick=()=>{
+     const note=$('v2SetupLegalNote');note.hidden=false;note.textContent=b.dataset.previewLegal+' is not included in this preview.';
+   });
+   $('v2AcceptAI').focus({preventScroll:true});
+   $('v2AcceptAI').onclick=()=>{
+     if(data.aiAccepted)return;
+     data.aiAccepted=true;write();setupDialog.close();
+     window.AwwwOnboardingArt.iris();
+   };
+ }
+ function afterSignIn(){
+   if(data.profile&&!data.ageBlocked){applyProfile();show('meet');showDisclosure();}
+   else onboarding();
+ }
+
+ function start(identity){
+   key='awww.android.first-entry.v1.'+identity;
+   data=saved();
+   step=0;
+   draft={name:'',avatar:null};
+   for (const part of Object.keys(picked)) picked[part]='';
+   setPreviewAccount($('previewAccount').value);
+   afterSignIn();
+ }
+ function replay(){
+   if(key){
+     cache.delete(key);
+     try { localStorage.removeItem(key); } catch {}
+   }
+   data={};key=null;
+   AuthCommerce.lock();
+ }
+ $('saveProfile').addEventListener('click',()=>{
+   if(!data.profile||!$('fName').value.trim())return;
+   data.profile.name=$('fName').value.trim();
+   data.profile.avatar=avatarSrc;
+   const selected=document.querySelector('#s-settings [data-k="gender"] .on')?.dataset.v;
+   data.profile.gender=({Female:'Woman',Male:'Man'})[selected]||selected||'Prefer not to say';
+   write();
+ });
+ $('previewLogin').onclick=replay;
+ window.FirstEntry={start,needsSetup:()=>!!key&&(!data.profile||data.ageBlocked)};
 })();

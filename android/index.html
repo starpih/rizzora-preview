@@ -987,7 +987,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <link rel="stylesheet" href="assets/me-universe.css?v=me-nebula-v1">
 <link rel="stylesheet" href="assets/account-commerce.css?v=552e91e087">
 <link rel="stylesheet" href="assets/auth-entry.css?v=641012c1c1">
-<link rel="stylesheet" href="assets/first-entry.css?v=2584010040">
+<link rel="stylesheet" href="assets/first-entry.css?v=b38d36848d">
 </head>
 <body>
 <template id="chrisTools">
@@ -1001,7 +1001,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
 <aside id="previewRail" aria-label="预览设置">
   <label id="previewControl"><span>预览状态</span><select id="previewAccount" aria-label="预览账号状态">
     <option value="free">Free plan</option><option value="premium">Premium</option>
-  </select></label><button id="previewLogin" disabled>登录页</button>
+  </select></label><button id="previewLogin" title="从登录页重新体验首次进入流程" disabled>登录页</button>
 </aside>
 <div class="app auth-required" id="app">
   <header class="top">
@@ -1072,6 +1072,7 @@ button.a-lock{font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding
       <div class="discover-empty" id="discoverEmpty" hidden><h2>No characters found</h2><p>Try another search or reset your filters.</p><button id="discoverReset">Reset search and filters</button></div>
     </div></section>
 
+    <section class="screen" id="s-onboarding" aria-label="Set up your profile"><div class="v2-onboard" id="v2Onboard"></div></section>
     <section class="screen" id="s-meet">
       <div class="meet-toolbar">
         <div class="mode-sw" role="group" aria-label="Meet mode"><button data-mode="meet" class="on" aria-pressed="true">For You</button><button data-mode="discover" aria-pressed="false">Explore</button></div>
@@ -3228,6 +3229,8 @@ function syncModeSw(tab){ document.querySelectorAll(".mode-sw button").forEach(b
 
 function show(tab){
   if (!signedIn) tab = "auth";
+  else if (window.FirstEntry?.needsSetup()) tab = "onboarding";
+  $("app").classList.toggle("v2-onboarding",tab === "onboarding");
   if (tab === "stamina"){ window.AuthCommerce?.openStamina(); return; }
   $("app").classList.toggle("auth-required", tab === "auth");
   $("app").classList.toggle("me-view", tab === "me");
@@ -3279,7 +3282,7 @@ show("auth");
 <script src="assets/me-universe.js?v=me-profile-v2"></script>
 <script src="assets/account-commerce.js?v=me-profile-v2"></script>
 <script src="assets/auth-preview.js?v=fdff5b5a91"></script>
-<script src="assets/first-entry.js?v=1b0c9ef73e"></script>
-<script src="assets/auth-entry.js?v=cbbc2dda81"></script>
+<script src="assets/first-entry.js?v=e53a81687e"></script>
+<script src="assets/auth-entry.js?v=b64abc9185"></script>
 </body>
 </html>
