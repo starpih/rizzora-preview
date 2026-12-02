@@ -57,9 +57,13 @@
     document.querySelector('.auth-body').scrollTop=0; tick();
   }
   function complete(provider){
-    const state=$('previewAccount').value;
-    reset();setPreviewAccount(state);show('meet');
-    toast(`${provider} sign-in preview complete. No real account is connected.`);
+    const identity = provider === 'Email' ? email : provider;
+    const initialName = provider === 'Email' ? email.split('@')[0] : 'Maya';
+    reset();
+    FirstEntry.start(identity, initialName, () => {
+      setPreviewAccount($('previewAccount').value);
+      show('meet');
+    });
   }
   function reset(){flow.reset();email='';terms.checked=false;$('authEmailForm').reset();$('authCodeForm').reset();view('welcome')}
   $('authEmailStart').onclick = () => {

@@ -1,0 +1,65 @@
+.ob-date{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:8px;width:100%;max-width:320px;margin:0 auto}
+.ob-date select{min-width:0;padding:14px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:16px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+.ob-date select:focus{outline:2px solid #F25EC4;outline-offset:2px}
+.ob-date option{background:#2B2647;color:#fff}
+.ob{position:absolute;inset:0;z-index:99;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#3A2F63 0%,#211C3C 55%,#15132A 100%);color:#fff;transition:opacity .4s ease,transform .4s ease}
+.ob-top{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 6px}
+.ob-brand{font-family:"Pacifico","Brush Script MT",cursive;font-size:24px;background:linear-gradient(120deg,#F7A8DA,#EA4EB8 45%,#C8359B);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ob-dots{display:flex;gap:6px}
+.ob-dots[hidden]{display:none}
+.ob-dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.ob-dots i.done{background:rgba(242,94,196,.55)}
+.ob-dots i.on{background:#F25EC4}
+.ob-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:18px 24px 28px;text-align:center;animation:obIn .45s ease both}
+@keyframes obIn{from{opacity:0;transform:translateY(12px)}}
+.ob-h{margin:10px 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700;line-height:1.15}
+.ob-p{margin:0 0 18px;max-width:320px;font-size:15px;line-height:1.55;color:rgba(235,231,248,.78)}
+.ob-p b{color:#FFB8E0}
+.ob-in{width:100%;max-width:320px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:17px;text-align:center;color-scheme:dark}
+.ob-in:focus{outline:2px solid #F25EC4;outline-offset:2px}
+.ob-fine{margin:10px 0 0;max-width:320px;font-size:12.5px;line-height:1.5;color:rgba(225,221,242,.55)}
+.ob-fine a{color:#FFB8E0}
+.ob-err{min-height:18px;margin:8px 0 0;font-size:13px;color:#FF8FA8}
+.ob-go{width:100%;max-width:320px;margin-top:auto;padding:15px;border:0;border-radius:999px;background:linear-gradient(135deg,#F25EC4,#A64BD9);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 22px rgba(242,94,196,.4)}
+.ob-go:disabled{opacity:.35;box-shadow:none}
+.ob-body>.ob-go{margin-top:22px}
+.ob-back{margin-top:10px;padding:8px 14px;border:0;background:none;color:rgba(225,221,242,.6);font-size:14px;font-weight:700}
+.ob-sign{display:flex;flex-direction:column;align-items:center;width:100%;max-width:320px;margin-top:16px;animation:obIn .5s ease both}
+.ob-sky{width:100%;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:radial-gradient(ellipse at 50% 35%,#3F3270 0%,#231D42 60%,#16132B 100%)}
+.ob-sky svg{display:block;width:100%;height:auto}
+@keyframes obLine{to{stroke-dashoffset:0}}
+.ob-st{opacity:0;animation:obStar .5s ease forwards}
+@keyframes obStar{to{opacity:1}}
+.ob-sign b{margin-top:12px;font-size:20px}
+.ob-sign small{margin-top:2px;font-size:13px;color:rgba(225,221,242,.6)}
+.ob-sign p{margin:10px 0 0;font-size:14.5px;line-height:1.55;color:rgba(235,231,248,.85);font-style:italic}
+.ob-ava{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer}
+.ob-ava img,.ob-ava span{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(242,94,196,.6)}
+.ob-ava span{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EA4EB8,#8E4FC7);font-size:38px;font-weight:800}
+.ob-ava em{font-style:normal;font-size:13px;font-weight:700;color:#FFB8E0}
+.ob-opts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.ob-opts button{padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;font-weight:700}
+.ob-opts button.on{border-color:#F25EC4;background:rgba(242,94,196,.2);box-shadow:0 0 0 1px #F25EC4}
+.ob-hearts{font-size:46px;line-height:1;margin-top:8px;animation:ruPop .6s cubic-bezier(.2,1.6,.4,1) both}
+.ob-card{width:100%;max-width:330px;margin:auto 0 0;padding:26px 20px 20px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(242,94,196,.35);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.ob-card .ob-h{margin-top:6px}
+.ob-card .ob-p{margin:0 auto 14px}
+.ob-card .ob-fine{margin:0 auto}
+.ai-note{position:absolute;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(10,8,22,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center;animation:rlFade .3s ease;transition:opacity .3s ease}
+.ai-note .ob-card{margin:0;background:linear-gradient(160deg,#3A3260,#241F3E);animation:ruPop .45s cubic-bezier(.2,1.4,.4,1) both}
+.ai-note .ob-go{margin-top:18px;width:100%}
+@media (prefers-reduced-motion: reduce){.ob-body,.ob-sign,.ob-ln,.ob-st,.ob-hearts{animation:none;opacity:1;stroke-dashoffset:0}}
+.ob-ln { stroke:#F5A6D9; stroke-width:1.5; stroke-dasharray:200; stroke-dashoffset:200; animation:obLine .9s ease forwards }
+.ob-body > * { flex-shrink:0 }
+.ob-body { overscroll-behavior:contain; scrollbar-width:none }
+.ob-body::-webkit-scrollbar, .ai-note::-webkit-scrollbar { display:none }
+#obSign { width:100%; max-width:320px }
+.ai-note { overflow-y:auto; overscroll-behavior:contain }
+.ai-note .ob-card { margin:auto; flex:none }
+.app.showing-ai #s-auth { display:none }
+.app.showing-ai #s-meet { display:flex }
+.app.showing-ai.auth-required > :is(.top,.tabs) { display:flex!important }
+.ob-body :focus-visible,.ai-note :focus-visible { outline:2px solid var(--affection); outline-offset:2px }
+@media(prefers-reduced-motion:reduce){.ob-ln,.ai-note,.ai-note .ob-card{animation:none;stroke-dashoffset:0}}
+.ob-ava input { position:absolute; width:1px; height:1px; opacity:0 }
+.ob-ava:focus-within { outline:2px solid var(--affection); outline-offset:3px }

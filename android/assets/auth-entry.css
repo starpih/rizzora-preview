@@ -1,9 +1,9 @@
 /* Ardot auth: portrait gradient, social methods, email and code; always gated. */
 :root { --auth-base:#221f36; --auth-ink:#fbf7fc; --auth-muted:#bcb3ca; --auth-border:#ffffff25; --auth-input:#2d263d99; --auth-error:#ffb6d9 }
 #s-auth { position:absolute; isolation:isolate; padding:0; background:var(--auth-base); color:var(--auth-ink); overflow:hidden; overscroll-behavior:contain }
-#s-auth::before { content:""; position:absolute; z-index:-2; left:0; right:0; top:0; height:min(650px,85%); background:url('auth-silhouette.png') center 32% / cover no-repeat; opacity:.85; pointer-events:none }
-#s-auth::after { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,#221f3620 0%,#221f368c 30%,var(--auth-base) 65%); pointer-events:none }
-.auth-shell { position:relative; display:flex; flex-direction:column; height:100%; min-height:0 }
+#s-auth > .auth-portrait { position:absolute; inset:0 0 auto; z-index:0; width:100%; height:min(650px,83%); object-fit:cover; object-position:center 32%; pointer-events:none }
+#s-auth::after { content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,transparent 0%,rgba(34,31,54,.12) 28%,rgba(34,31,54,.68) 55%,var(--auth-base) 74%); pointer-events:none }
+.auth-shell { position:relative; z-index:2; display:flex; flex-direction:column; height:100%; min-height:0 }
 .auth-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:clamp(100px,calc(var(--frame-height)*.232),212px) 24px 32px }
 .auth-back { position:absolute; z-index:2; top:14px; left:14px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; color:var(--auth-ink); background:#221f3620 }
 .auth-back[hidden],.auth-step[hidden],.auth-error[hidden] { display:none }
@@ -11,7 +11,8 @@
 .auth-brand-heading { margin:0 0 16px; text-align:center; font:700 22px/28px Georgia,'Times New Roman',serif; color:var(--auth-ink) }
 .auth-brand { display:block; width:160px; height:80px; margin:0 auto 8px; object-fit:contain }
 .auth-body:has(#authWelcome:not([hidden])) .auth-brand-heading { margin-top:20px }
-#authWelcome { margin-top:56px }
+#authWelcome { margin-top:44px }
+.auth-body:has(#authWelcome:not([hidden])) { padding-top:clamp(72px,calc(var(--frame-height) * .37 - 20px),320px) }
 .auth-title { margin:0; text-align:center; font-family:Georgia,'Times New Roman',serif; font-size:32px; line-height:1.25; font-weight:700; letter-spacing:-.025em; color:var(--auth-ink) }
 .auth-lead { min-height:22px; margin:16px 0 34px; color:var(--auth-muted); font-size:13px; line-height:1.6; text-align:center; overflow-wrap:anywhere }
 .auth-lead strong { color:var(--auth-ink); font-weight:600 }
